@@ -55,9 +55,9 @@ The statements of record are the theorems of the Challenge, [`palomar/Allman2023
 
 | Source | Lean | Statement |
 | --- | --- | --- |
-| Semple, Steel 2005; Rhodes 2020, in the proof of Theorem 4 | [`External.SempleSteel2005.mem_of_forall_displays`](Allman2023/External/SempleSteel2005/Quartets.lean#L27) | an unrooted tree that displays every quartet tree across a split with two taxa on each side has that split; proved in lean4-phylogenetics, [`Phylogenetics.mem_of_forall_displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/Splits.lean#L638) |
+| Semple, Steel 2005; Rhodes 2020, in the proof of Theorem 4 | [`External.SempleSteel2005.mem_of_forall_displays`](Allman2023/External/SempleSteel2005/Quartets.lean#L27) | an unrooted tree that displays every quartet tree across a split with two taxa on each side has that split; proved in lean4-phylogenetics, [`Phylogenetics.mem_of_forall_displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Splits.lean#L638) |
 | Rhodes 2020, Theorem 2, in step 4 of the outline | [`External.Rhodes2020.theorem2`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/4ed2bb0f7085acbf1326f43e2a5c582ba4566125/PhyloNetwork/External/Rhodes2020/Theorem2.lean#L777) | the quartet intertaxon distance is a tree metric on the tree; proved in lean4-phylo-network |
-| Semple, Steel 2003, Theorem 3.1.4 (not cited by the paper) | [`Phylogenetics.SplitsEquivalence.xTree_unique`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/SplitsEquivalence.lean#L604) | a tree is determined by its splits, up to isomorphism, for [`Allman2023.theorem4_iso`](Allman2023/MainResult/Theorem4.lean#L134); proved in lean4-phylogenetics |
+| Semple, Steel 2003, Theorem 3.1.4 (not cited by the paper) | [`Phylogenetics.SplitsEquivalence.xTree_unique`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/SplitsEquivalence.lean#L604) | a tree is determined by its splits, up to isomorphism, for [`Allman2023.theorem4_iso`](Allman2023/MainResult/Theorem4.lean#L134); proved in lean4-phylogenetics |
 
 ## What the audit found
 
