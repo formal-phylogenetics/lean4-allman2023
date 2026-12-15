@@ -185,7 +185,7 @@ theorem rootedForms [Fintype X] (hN : IsBinaryNetwork N) (hcard : Fintype.card X
     · rintro rfl
       exact h₆ rfl
   obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := hne
-  have h4 : ({a, b, c, d} : Finset X).card = 4 := TreeMetric.card_four_of_ne hab hac had hbc hbd hcd
+  have h4 : ({a, b, c, d} : Finset X).card = 4 := Finset.card_four_of_ne hab hac had hbc hbd hcd
   have hall := Fintype.eq_or_eq_or_eq_or_eq_of_card_eq_four hcard h4
   have huniv : ({a, b, c, d} : Finset X) = Finset.univ := Finset.eq_univ_of_card _ (h4.trans hcard.symm)
   -- what `T_rd(𝒩⁻)` displays

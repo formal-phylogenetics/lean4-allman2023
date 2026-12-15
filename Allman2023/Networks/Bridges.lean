@@ -6,6 +6,7 @@ public import Allman2023.LargeNetworks.Lemma2
 public import Allman2023.Networks.TrdTree
 public import Allman2023.Networks.BlobsPass
 public import Allman2023.Basic.Data.Finset.Card
+public import Phylogenetics.ForMathlib.Data.Finset.Card
 
 /-!
 # Allman, Baños, Mitchell, Rhodes 2023: bridges between the paper's objects and the subgraph language
@@ -543,7 +544,7 @@ theorem Trd_hasStar_or_hasQuartet [Fintype X] [DecidableEq X] (hN : IsBinaryNetw
 theorem displays_of_hasQuartetTopology [Fintype X] [DecidableEq X] (hN : IsBinaryNetwork N) (hX : Nontrivial X) (hcard : Fintype.card X = 4)
     {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) (hT : (Trd hN hX).HasQuartetTopology a b c d) :
     Displays (Trd hN hX).splits (quartetTree a b c d h) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hU : IsUnrootedTree (Trd hN hX).splits := by
     rw [splits_Trd]
     exact isUnrootedTree_treeOfBlobs hN.isPhylogenetic
@@ -558,7 +559,7 @@ theorem hasQuartetTopology_iff_displays [Fintype X] [DecidableEq X] (hN : IsBina
     (Trd hN (Fintype.nontrivial_of_card_eq_four hcard)).HasQuartetTopology a b c d ↔
       Displays (Trd hN (Fintype.nontrivial_of_card_eq_four hcard)).splits (quartetTree a b c d h) := by
   have hX := Fintype.nontrivial_of_card_eq_four hcard
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hU : IsUnrootedTree (Trd hN hX).splits := by
     rw [splits_Trd]
     exact isUnrootedTree_treeOfBlobs hN.isPhylogenetic
@@ -711,7 +712,7 @@ theorem isBlobQuartetOnInduced_self_iff [Fintype X] [DecidableEq X] (hN : IsBina
 theorem inducedHasQuartetTopology_iff [Fintype X] [DecidableEq X] (hN : IsBinaryNetwork N) {a b c d : X}
     (h : ({a, b, c, d} : Finset X).card = 4) :
     InducedHasQuartetTopology hN a b c d h ↔ InducedCutSplit N (quartetTree a b c d h) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hP := hN.isPhylogenetic
   let Q : Finset X := {a, b, c, d}
   have hQnt := Finset.nontrivial_coe_of_card_eq_four h
@@ -726,7 +727,7 @@ theorem inducedHasQuartetTopology_iff [Fintype X] [DecidableEq X] (hN : IsBinary
   let d' : ↥(Q : Set X) := ⟨d, by simp [Q]⟩
   have sne : ∀ {x y : ↥(Q : Set X)}, x.1 ≠ y.1 → x ≠ y := fun hxy he => hxy (congrArg Subtype.val he)
   have h' : ({a', b', c', d'} : Finset ↥(Q : Set X)).card = 4 :=
-    TreeMetric.card_four_of_ne (sne hab) (sne hac) (sne had) (sne hbc) (sne hbd) (sne hcd)
+    Finset.card_four_of_ne (sne hab) (sne hac) (sne had) (sne hbc) (sne hbd) (sne hcd)
   have hS : IsSplitFamily (treeOfBlobs (induced hN (Q : Set X) hQnt)) :=
     (isUnrootedTree_treeOfBlobs hM.isPhylogenetic).isSplitFamily (by omega)
   have hstep : InducedHasQuartetTopology hN a b c d h ↔

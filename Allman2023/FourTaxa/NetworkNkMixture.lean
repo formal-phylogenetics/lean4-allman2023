@@ -88,7 +88,7 @@ theorem top_outTree_eq_arrivals (hxy : (x = a ∧ y = b) ∨ (x = b ∧ y = a)) 
     (hw : ∏ u ∈ stg k (2 ^ k - 1), vertexWeight (networkNk k a b c d) (metricNk k ε M) 0 (injNk k a b c d) u bot top ≠ 0)
     (hE : ArrAt x y i j top) (n' : ℕ) (hn₁ : 2 ^ k ≤ n') (hn₃ : n' < 2 ^ (k + 1)) :
     top (outTree n') = arrivals x y (2 ^ k - 1 - i) (2 ^ k - 1 - j) (2 ^ (k + 1) - 1 - n') := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hN := isPhylogenetic_networkNk (k := k) hd hX
   have hinj := validInj_injNk (k := k) (a := a) (b := b) (c := c) (d := d)
   have hF := frontier_of_prod_ne_zero hN hinj (downClosed_stg _) hw
@@ -362,7 +362,7 @@ omit [Fintype X] in
 include hd in
 theorem swap_target (e : Edge k) :
     (networkNk k a b c d).graph.target (swapArcEquiv k e) = permVertex (Equiv.swap a b) ((networkNk k a b c d).graph.target e) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   cases e with
   | rootTaxon =>
     change Vertex.taxon d = Vertex.taxon (Equiv.swap a b d)
@@ -683,7 +683,7 @@ omit [Fintype X] in
 /-- The swap of `a`, `b` on the quartet trees. -/
 theorem relabelQuartet_swap (hd : ({a, b, c, d} : Finset X).card = 4) :
     relabelQuartet (Equiv.swap a b) (quartetTree a c b d (card_acbd hd)) = quartetTree a d b c (card_adbc hd) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   apply Subtype.ext
   change relabelFamily (Equiv.swap a b) {{a, c}, {b, d}} = {{a, d}, {b, c}}
   have h1 : ({a, c} : Finset X).map (Equiv.swap a b).toEmbedding = {b, c} := by
@@ -753,7 +753,7 @@ omit [Fintype X] in
 include hd in
 /-- `ab|cd` is not the split of the species tree `(((c, a), b), d)`. -/
 theorem quartetTree_ne_species_ab [Fintype X] : quartetTree a b c d hd ≠ quartetTree c a b d (card_species_ab hd) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   intro h
   have hv : ({{a, b}, {c, d}} : Finset (Finset X)) = {{c, a}, {b, d}} := congrArg Subtype.val h
   have hm : ({a, b} : Finset X) ∈ ({{c, a}, {b, d}} : Finset (Finset X)) := hv ▸ by simp
@@ -770,7 +770,7 @@ omit [Fintype X] in
 include hd in
 /-- `ab|cd` is not the split of the species tree `(((c, b), a), d)`. -/
 theorem quartetTree_ne_species_ba [Fintype X] : quartetTree a b c d hd ≠ quartetTree c b a d (card_species_ba hd) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   intro h
   have hv : ({{a, b}, {c, d}} : Finset (Finset X)) = {{c, b}, {a, d}} := congrArg Subtype.val h
   have hm : ({a, b} : Finset X) ∈ ({{c, b}, {a, d}} : Finset (Finset X)) := hv ▸ by simp

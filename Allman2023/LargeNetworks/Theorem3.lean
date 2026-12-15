@@ -4,6 +4,7 @@ public import Allman2023.LargeNetworks.Lemma3
 public import Allman2023.LargeNetworks.Claims
 public import Allman2023.FourTaxa.Corollary1
 public import Allman2023.Basic.Data.Finset.Card
+public import Phylogenetics.ForMathlib.Data.Finset.Card
 
 /-!
 # Allman, Baños, Mitchell, Rhodes 2023: Theorem 3
@@ -120,8 +121,8 @@ theorem separated_map {Y : Set X} {s : QuartetTree Y} {a e : Y} (h : Separated s
 /-- Four distinct taxa of `Y` are four distinct taxa of `X`. -/
 theorem card_val_four {Y : Set X} {a b c d : Y} (h : ({a, b, c, d} : Finset Y).card = 4) :
     ({a.1, b.1, c.1, d.1} : Finset X).card = 4 := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
-  exact TreeMetric.card_four_of_ne (fun h' => hab (Subtype.ext h')) (fun h' => hac (Subtype.ext h')) (fun h' => had (Subtype.ext h'))
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
+  exact Finset.card_four_of_ne (fun h' => hab (Subtype.ext h')) (fun h' => hac (Subtype.ext h')) (fun h' => had (Subtype.ext h'))
     (fun h' => hbc (Subtype.ext h')) (fun h' => hbd (Subtype.ext h')) (fun h' => hcd (Subtype.ext h'))
 
 /-- The rule's sets on `Y`, on `X`. -/
@@ -197,12 +198,12 @@ theorem topologyInferred_of_cut (hN : IsBinaryNetwork N)
     (hcut : HasCutEdgeSeparating (induced hN ({α}ᶜ : Set X) hα) (Subtype.val ⁻¹' {a, b}) (Subtype.val ⁻¹' {c, d}))
     (hcut' : HasCutEdgeSeparating (induced hN ({α}ᶜ : Set X) hα) (Subtype.val ⁻¹' {d, c}) (Subtype.val ⁻¹' {b, a}))
     (htop : InducedHasQuartetTopology hN a b c d h4) : TopologyInferredA hN {a, b, c, d} := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h4
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h4
   have hntd : ({d}ᶜ : Set X).Nontrivial := ⟨a, had, b, hbd, hab⟩
   have hnta : ({a}ᶜ : Set X).Nontrivial := ⟨d, had.symm, c, hac.symm, hcd.symm⟩
   have hL₁ := lemma3 hN h4 hαa hαb hαc hαd hQ hα hcut hntd
   have h4r : ({d, c, b, a} : Finset X).card = 4 :=
-    TreeMetric.card_four_of_ne hcd.symm hbd.symm had.symm hbc.symm hac.symm hab.symm
+    Finset.card_four_of_ne hcd.symm hbd.symm had.symm hbc.symm hac.symm hab.symm
   have hL₂ := lemma3 hN h4r hαd hαc hαb hαa ((insert_dcba a b c d).symm ▸ hQ) hα hcut' hnta
   have hneuniv : ∀ z : X, ({z}ᶜ : Set X) ≠ Set.univ := fun z h => by
     have : z ∈ ({z}ᶜ : Set X) := h ▸ Set.mem_univ z
@@ -302,7 +303,7 @@ theorem topologyInferredA_of_isBlobQuartet (n : ℕ) :
       have hαb : α ≠ b := fun h => hb h.symm
       have hαc : α ≠ c := fun h => hc h.symm
       have hαd : α ≠ d := fun h => hd' h.symm
-      obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h4
+      obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h4
       -- the cut edge
       have hU : IsUnrootedTree (Trd hN' hX').splits := by
         rw [Bridges.splits_Trd]

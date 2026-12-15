@@ -4,6 +4,7 @@ public import Allman2023.FourTaxa.Lemma1
 public import Allman2023.FourTaxa.ClaimsTheorem1
 public import Allman2023.FourTaxa.GenericCF
 public import Allman2023.Basic.Data.Finset.Card
+public import Phylogenetics.ForMathlib.Data.Finset.Card
 
 /-!
 # Allman, Baños, Mitchell, Rhodes 2023: statement (a) in the proof of Theorem 1
@@ -19,11 +20,11 @@ Each form gives the edge `f` that the paper argues on, and where its source is (
 Then, on that edge:
 
 * "if a gene tree forms under the NMSC by the `a, b` lineages coalescing below the 3-blob determined by `a, c, d`, it contributes to the frequency of unrooted gene quartets with topology `ab|cd`. Otherwise, `a, b` enter that blob
-  as exchangeable lineages", and "Any coalescence below the blob containing the LSA leads to gene trees `ab|cd`. If no such coalescence occurs, then upon entering the blob containing the LSA the lineages from `a, b` are exchangeable": `nmscCF_alternatives_at`. So `theorem1_cut`.
+  as exchangeable lineages", and "Any coalescence below the blob containing the LSA leads to gene trees `ab|cd`. If no such coalescence occurs, then upon entering the blob containing the LSA the lineages from `a, b` are exchangeable": `NMSC.nmscCF_alternatives_at`, in the library. So `theorem1_cut`.
 * "if the cut edges in `𝒩⁺` are given a sufficiently large length, `CF_{ab|cd}` can be made as close to 1 as desired": `nmscCF_lt_nmscCF_of_splitOffAt`, at `f`, of length 3.
 * "`CF_abcd` is an analytic function of parameters": `isGenericNull_nmscCF_eq`. So `theorem1_a`.
 
-**Departure from the paper: what the case split carries.** The paper gives two arguments, on the two kinds of rooted form; in Lean they are one, as its "are similar" suggests. `nmscCF_alternatives_at` asks only that `f` dominates the cherry and has the other two taxa not below it: the lineages arriving at `source f` are the cherry's two, whatever is above `source f`. The paper's two arguments differ only in the name of the blob containing `source f`, and nothing in them uses what the blob is. So the rooted form selects `f` and locates its source, which is proved, and has no further content here. The location is not used by what follows.
+**Departure from the paper: what the case split carries.** The paper gives two arguments, on the two kinds of rooted form; in Lean they are one, as its "are similar" suggests. `NMSC.nmscCF_alternatives_at` asks only that `f` dominates the cherry and has the other two taxa not below it: the lineages arriving at `source f` are the cherry's two, whatever is above `source f`. The paper's two arguments differ only in the name of the blob containing `source f`, and nothing in them uses what the blob is. So the rooted form selects `f` and locates its source, which is proved, and has no further content here. The location is not used by what follows.
 -/
 
 @[expose] public noncomputable section
@@ -163,131 +164,6 @@ theorem exists_separates_of_mem_rootedClusters (hN : IsBinaryNetwork N) (hX : No
   exact ⟨_, separates_of_lsaPlus hN hX hd⟩
 
 end Cluster
-
-/-! ### The exchangeability argument, on an edge -/
-
-section Exchange
-
-open Finset
-
-variable [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] {θ : MetricData E} {ρ : ℝ}
-
-/-- **The analysis at an edge `e` dominating the cherry `P`**, the other cherry not being below it. This is a copy of the private `cut_alternatives_aux` of the library's `NMSC/Exchangeability.lean`, kept here while the library isn't edited: its public `cut_alternatives` takes a cut-edge split and picks its own arc, so it can't be given the paper's edge.
-
-If the two lineages of `P` have coalesced at the top of `e`, the mass of each alternative is `0`: "it contributes to the frequency of unrooted gene quartets with topology `ab|cd`". Otherwise the forest at the top of `e` is the two lineages of `P`, and swapping them fixes what is injected at `source e`, and exchanges the alternatives: they "enter that blob as exchangeable lineages". -/
-theorem cherryMass_alternatives_at (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ)
-    (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (s : QuartetTree X) {P : Finset X} (hP : P ∈ s.val) {e : E}
-    (hd : ∀ x ∈ P, N.Dominates e x) (hn : ∀ x ∈ s.taxa, x ∉ P → ¬ N.IsBelow e x)
-    {r r' : QuartetTree X} (hr : r ∈ s.alternatives) (hr' : r' ∈ s.alternatives) :
-    cherryMass N θ ρ (taxaInj N s.taxa) r = cherryMass N θ ρ (taxaInj N s.taxa) r' := by
-  have hxP : ∀ x ∈ s.taxa, N.IsBelow e x → x ∈ P := fun x hx hb => by
-    by_contra hxP
-    exact hn x hx hxP hb
-  have hdom : DominatedInj N e (taxaInj N s.taxa) := dominatedInj_taxaInj fun x hx hb =>
-    hd x (hxP x hx hb)
-  have hv := validInj_taxaInj (N := N) s.taxa
-  refine cherryMass_eq_of_lift hN hθ hρ hv hv hdom hdom (fun _ _ => rfl) fun bot top hg => ?_
-  have hgood := good_top_of_prod_ne_zero hN hv hg
-  have hlinF : ∀ x, x ∈ lineages (top e) ↔ x ∈ s.taxa ∧ N.IsBelow e x := fun x =>
-    (lineages_top_of_prod_ne_zero hN hv hdom hg x).trans (exists_mem_below_taxaInj x)
-  have hlinP : ∀ x, x ∈ lineages (top e) ↔ x ∈ P := fun x => by
-    rw [hlinF]
-    exact ⟨fun h => hxP x h.1 h.2, fun h => ⟨s.subset_taxa hP h, (hd x h).isBelow hN⟩⟩
-  have hl : ValidInj (liftInj N e (taxaInj N s.taxa) (top e)) :=
-    validInj_liftInj hv hgood fun x hx => (exists_mem_below_taxaInj x).2 ((hlinF x).1 hx)
-  have hrP : ∀ w ∈ s.alternatives, P ∉ w.val := fun w hw hPw => by
-    obtain ⟨hwt, hwne⟩ := QuartetTree.mem_alternatives.1 hw
-    exact hwne (QuartetTree.eq_of_taxa_eq_of_mem hwt hPw hP)
-  by_cases h2 : ∃ C ∈ top e, #C = 2
-  · obtain ⟨C, hC, hC2⟩ := h2
-    have hCP : C = P := eq_of_subset_of_card_le
-      (fun x hx => (hlinP x).1 (mem_lineages.2 ⟨C, hC, hx⟩)) (by rw [s.card_of_mem hP, hC2])
-    subst hCP
-    have hmem : C ∈ liftInj N e (taxaInj N s.taxa) (top e) (N.graph.source e) := by
-      unfold liftInj
-      exact mem_union_right _ (by simpa using hC)
-    have hval : ∀ w ∈ s.alternatives,
-        cherryMass N θ ρ (liftInj N e (taxaInj N s.taxa) (top e)) w = 0 := fun w hw => by
-      have hCw : C ⊆ w.taxa := by
-        rw [(QuartetTree.mem_alternatives.1 hw).1]
-        exact s.subset_taxa hP
-      rw [cherryMass_of_mem hN hθ hρ hl hmem hC2 hCw, ite_eq_right (hrP w hw)]
-    rw [hval r hr, hval r' hr']
-  · by_cases hrr : r = r'
-    · rw [hrr]
-    have hF := hgood.eq_singletons h2
-    obtain ⟨x, y, hxy, hPxy⟩ := card_eq_two.1 (s.card_of_mem hP)
-    have hxP' : x ∈ P := by simp [hPxy]
-    have hyP' : y ∈ P := by simp [hPxy]
-    set π := Equiv.swap x y with hπ
-    have hsym : relabelInj π (liftInj N e (taxaInj N s.taxa) (top e)) =
-        liftInj N e (taxaInj N s.taxa) (top e) := by
-      refine relabelInj_lift_taxaInj (fun z hz hzb => ?_) ?_
-      · have hzP : z ∉ P := fun h => hzb ((hd z h).isBelow hN)
-        exact Equiv.swap_apply_of_ne_of_ne (fun h => hzP (h ▸ hxP')) (fun h => hzP (h ▸ hyP'))
-      · rw [hF]
-        exact relabelFamily_swap_singletons ((hlinP x).2 hxP') ((hlinP y).2 hyP')
-    have hmapP : P.map π.symm.toEmbedding = P := by
-      rw [hPxy, hπ, Equiv.symm_swap, map_insert, map_singleton]
-      simp [pair_comm]
-    obtain ⟨hrt, hrne⟩ := QuartetTree.mem_alternatives.1 hr
-    have hπr : relabelQuartet π r = r' := by
-      have hmem : relabelQuartet π r ∈ s.alternatives := by
-        refine QuartetTree.mem_alternatives.2 ⟨?_, fun h => hrP r hr ?_⟩
-        · rw [taxa_relabelQuartet, hrt]
-          ext z
-          rw [mem_map_equiv, hπ, Equiv.symm_swap]
-          have hxY := s.subset_taxa hP hxP'
-          have hyY := s.subset_taxa hP hyP'
-          by_cases hzx : z = x
-          · subst hzx
-            simp [hxY, hyY]
-          by_cases hzy : z = y
-          · subst hzy
-            simp [hxY, hyY]
-          rw [Equiv.swap_apply_of_ne_of_ne hzx hzy]
-        · have : P ∈ (relabelQuartet π r).val := h ▸ hP
-          have h' := mem_relabelFamily.1 this
-          rwa [hmapP] at h'
-      have hne : relabelQuartet π r ≠ r := by
-        intro h
-        obtain ⟨D, hD, hxD⟩ := exists_cherry_mem r (hrt ▸ s.subset_taxa hP hxP')
-        have hyD : y ∉ D := fun hyD => hrP r hr (by
-          have hsub : P ⊆ D := by
-            rw [hPxy]
-            intro z hz
-            simp only [mem_insert, mem_singleton] at hz
-            rcases hz with rfl | rfl <;> assumption
-          rwa [eq_of_subset_of_card_le hsub (by rw [r.card_of_mem hD, s.card_of_mem hP])] )
-        obtain ⟨p, hpD, hpx⟩ := exists_mem_ne (by rw [r.card_of_mem hD]; omega : 1 < #D) x
-        have hpy : p ≠ y := fun hpy => hyD (hpy ▸ hpD)
-        have hDm : D.map π.toEmbedding ∈ r.val := by
-          have : D.map π.toEmbedding ∈ (relabelQuartet π r).val := mem_image_of_mem _ hD
-          rwa [h] at this
-        have hne' : D.map π.toEmbedding ≠ D := by
-          intro hmapD
-          have : y ∈ D.map π.toEmbedding := by
-            refine mem_map.2 ⟨x, hxD, ?_⟩
-            simp [hπ]
-          exact hyD (hmapD ▸ this)
-        have hdisj := r.property.2.2 _ hDm D hD hne'
-        have hpm : p ∈ D.map π.toEmbedding := by
-          refine mem_map.2 ⟨p, hpD, ?_⟩
-          simpa [hπ] using Equiv.swap_apply_of_ne_of_ne hpx hpy
-        exact disjoint_left.1 hdisj hpm hpD
-      exact Finset.eq_of_mem_of_card_eq_two s.card_alternatives hr hr' hmem hrr hne
-    rw [← hπr]
-    conv_rhs => rw [← hsym]
-    exact (cherryMass_relabel π _ r).symm
-
-/-- **The paper's two sentences on the edge `e`**: at an edge dominating the cherry `P`, with the other cherry not below it, the two alternatives of `s` have equal concordance factors. -/
-theorem nmscCF_alternatives_at (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (s : QuartetTree X) {P : Finset X} (hP : P ∈ s.val) {e : E}
-    (hd : ∀ x ∈ P, N.Dominates e x) (hn : ∀ x ∈ s.taxa, x ∉ P → ¬ N.IsBelow e x) {r r' : QuartetTree X} (hr : r ∈ s.alternatives) (hr' : r' ∈ s.alternatives) :
-    nmscCF N θ ρ r = nmscCF N θ ρ r' := by
-  rw [nmscCF_eq_cherryMass hN hθ hρ r, nmscCF_eq_cherryMass hN hθ hρ r', (QuartetTree.mem_alternatives.1 hr).1, (QuartetTree.mem_alternatives.1 hr').1]
-  exact cherryMass_alternatives_at hN hθ hρ s hP hd hn hr hr'
-
-end Exchange
 
 /-! ### The edge of a rooted form, and where its source is -/
 
@@ -435,7 +311,7 @@ theorem exists_edge_first [Fintype X] [DecidableEq X] {x y z w : X} (h4 : ({x, y
   have hQ := bridgeQuotientData_isPhylogenetic hM
   have hR : (reducedRootedTree hN hX).IsPhylogenetic := blobTree_isPhylogenetic hM
   have hT : (reducedRootedTree hN hX).graph.IsTree := blobTree_isTree hM
-  obtain ⟨hxy, hxz, hxw, hyz, hyw, hzw⟩ := ne_of_card_four h4
+  obtain ⟨hxy, hxz, hxw, hyz, hyw, hzw⟩ := Finset.ne_of_card_four h4
   have hmem₂ : ({x, y} : Set X) ∈ rootedClusters (reducedRootedTree hN hX) := by
     rw [hF]
     simp
@@ -622,7 +498,7 @@ theorem exists_edge_of_rootedForm (hN : IsBinaryNetwork N) (hcard : Fintype.card
       ((cutDegree (lsaPlus hN (Fintype.nontrivial_of_card_eq_four hcard)).graph (blobOf (lsaPlus hN (Fintype.nontrivial_of_card_eq_four hcard)).graph ((lsaPlus hN (Fintype.nontrivial_of_card_eq_four hcard)).graph.source f)) = 3 ∧
           ∃ t : Finset X, t.card = 3 ∧ IsDeterminedBy (lsaPlus hN (Fintype.nontrivial_of_card_eq_four hcard)).graph (lsaPlus hN (Fintype.nontrivial_of_card_eq_four hcard)).leaf (blobOf (lsaPlus hN (Fintype.nontrivial_of_card_eq_four hcard)).graph ((lsaPlus hN (Fintype.nontrivial_of_card_eq_four hcard)).graph.source f)) t) ∨
         blobOf (lsaPlus hN (Fintype.nontrivial_of_card_eq_four hcard)).graph ((lsaPlus hN (Fintype.nontrivial_of_card_eq_four hcard)).graph.source f) = blobOf (lsaPlus hN (Fintype.nontrivial_of_card_eq_four hcard)).graph (lsaPlus hN (Fintype.nontrivial_of_card_eq_four hcard)).root) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hall := Fintype.eq_or_eq_or_eq_or_eq_of_card_eq_four hcard h
   have hsep : ∀ {f : E} {P : Set X}, N.Separates f P Pᶜ → N.SeparatesOff ∅ f P Pᶜ := separatesOff_empty_iff.mpr
   -- the cherry `a, b`
@@ -652,15 +528,15 @@ theorem exists_edge_of_rootedForm (hN : IsBinaryNetwork N) (hcard : Fintype.card
     obtain ⟨f, hf, h3, hl⟩ := exists_edge_first h hF
     exact ⟨f, key₁ hf, Or.inl ⟨h3, _, hthree hac had hcd, hl⟩⟩
   · -- `(((a, b), d), c)`
-    have h' : ({a, b, d, c} : Finset X).card = 4 := TreeMetric.card_four_of_ne hab had hac hbd hbc hcd.symm
+    have h' : ({a, b, d, c} : Finset X).card = 4 := Finset.card_four_of_ne hab had hac hbd hbc hcd.symm
     obtain ⟨f, hf, h3, hl⟩ := exists_edge_first h' hF
     exact ⟨f, key₁ hf, Or.inl ⟨h3, _, hthree had hac hcd.symm, hl⟩⟩
   · -- `(((c, d), a), b)`
-    have h' : ({c, d, a, b} : Finset X).card = 4 := TreeMetric.card_four_of_ne hcd hac.symm hbc.symm had.symm hbd.symm hab
+    have h' : ({c, d, a, b} : Finset X).card = 4 := Finset.card_four_of_ne hcd hac.symm hbc.symm had.symm hbd.symm hab
     obtain ⟨f, hf, h3, hl⟩ := exists_edge_first h' hF
     exact ⟨f, key₂ hf, Or.inl ⟨h3, _, hthree hac.symm hbc.symm hab, hl⟩⟩
   · -- `(((c, d), b), a)`
-    have h' : ({c, d, b, a} : Finset X).card = 4 := TreeMetric.card_four_of_ne hcd hbc.symm hac.symm hbd.symm had.symm hab.symm
+    have h' : ({c, d, b, a} : Finset X).card = 4 := Finset.card_four_of_ne hcd hbc.symm hac.symm hbd.symm had.symm hab.symm
     obtain ⟨f, hf, h3, hl⟩ := exists_edge_first h' hF
     exact ⟨f, key₂ hf, Or.inl ⟨h3, _, hthree hbc.symm hac.symm hab.symm, hl⟩⟩
   · -- `((a, b), (c, d))`
@@ -686,14 +562,14 @@ variable [Fintype V] [Fintype E]
 /-- **Theorem 1, (a), "for all parameters"** (`a:claim:thm1-cut`). In the proof of Theorem 1: "Thus `CF` is `(ab|cd)`-cut for all
 parameters". Proposition 1 cites "statement 1 of Theorem 1" for this: a loose citation, since statement 1 is generic, though generic parameters are dense and `CF`s are continuous.
 
-The rooted form gives the edge `f` (`exists_edge_of_rootedForm`), and `nmscCF_alternatives_at` is the paper's two sentences on it: "if a gene tree forms under the NMSC by the `a, b` lineages coalescing below" the blob, "it contributes
+The rooted form gives the edge `f` (`exists_edge_of_rootedForm`), and the library's `NMSC.nmscCF_alternatives_at` is the paper's two sentences on it: "if a gene tree forms under the NMSC by the `a, b` lineages coalescing below" the blob, "it contributes
 to the frequency of unrooted gene quartets with topology `ab|cd`. Otherwise, `a, b` enter that blob as exchangeable lineages, and `ac|bd` and `ad|bc` will be equally probable". What the form says of the location of `source f` is not used: see the head of this file. -/
 theorem theorem1_cut (hN : IsBinaryNetwork N) (hcard : Fintype.card X = 4) {a b c d : X}
     (h : ({a, b, c, d} : Finset X).card = 4)
     (hT : (Trd hN (Fintype.nontrivial_of_card_eq_four hcard)).HasQuartetTopology a b c d) {θ : MetricData E}
     (hθ : N.IsMetric θ) : (cfTriple N θ a b c d h).2.1 = (cfTriple N θ a b c d h).2.2 := by
   obtain ⟨f, ⟨P, hP, hd, hn⟩, -⟩ := exists_edge_of_rootedForm hN hcard h hT
-  refine nmscCF_alternatives_at (e := f.1) hN.isPhylogenetic hθ ⟨le_rfl, zero_le_one⟩ _ hP (fun x hx => dominatesOff_empty_iff.mp (hd x hx)) (fun x hx hxP hb => hn x (Finset.mem_coe.mpr (Finset.mem_sdiff.mpr ⟨hx, hxP⟩)) (isBelowOff_empty_iff.mpr hb)) ?_ ?_
+  refine NMSC.nmscCF_alternatives_at (e := f.1) hN.isPhylogenetic hθ ⟨le_rfl, zero_le_one⟩ _ hP (fun x hx => dominatesOff_empty_iff.mp (hd x hx)) (fun x hx hxP hb => hn x (Finset.mem_coe.mpr (Finset.mem_sdiff.mpr ⟨hx, hxP⟩)) (isBelowOff_empty_iff.mpr hb)) ?_ ?_
   · exact QuartetTree.mem_alternatives.mpr ⟨by simp only [quartetTree_taxa]; exact (insert_acbd a b c d).symm, (quartetTree_ne_acbd h).symm⟩
   · exact QuartetTree.mem_alternatives.mpr ⟨by simp only [quartetTree_taxa]; exact (insert_adbc a b c d).symm, (quartetTree_ne_adbc h).symm⟩
 

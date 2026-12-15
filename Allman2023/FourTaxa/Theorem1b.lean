@@ -399,7 +399,7 @@ theorem exists_cutDegree_three_of_cherry (hN : IsBinaryNetwork N) (hX : Nontrivi
       have hlf : N.graph.Reaches (lsaNode hN hX) (N.graph.target f) := hf ▸ hbelow.1
       obtain ⟨F₃, rfl⟩ := exists_semiArc (reaches_source_of_target hlf (hf.trans_ne hml)) hfe
       have h3t : (semidirected hN hX).graph.target F₃ = wm := hsv (hf.trans hwm.symm)
-      have h3sm : (semidirected hN hX).graph.source F₃ ≠ wm := fun h => source_ne_target hP F₃.1.1 ((hsn F₃ wm h htop).trans (hwm.trans hf.symm))
+      have h3sm : (semidirected hN hX).graph.source F₃ ≠ wm := fun h => hP.source_ne_target F₃.1.1 ((hsn F₃ wm h htop).trans (hwm.trans hf.symm))
       have h31 : F₃ ≠ F₁ := fun h => hmleaf a (hf.symm.trans ((congrArg (fun z : SemidirectedArc hN.isPhylogenetic hN.isBinary hX => N.graph.target z.1.1) h).trans ha))
       have h32 : F₃ ≠ F₂ := fun h => hmleaf b (hf.symm.trans ((congrArg (fun z : SemidirectedArc hN.isPhylogenetic hN.isBinary hX => N.graph.target z.1.1) h).trans hb))
       refine ⟨F₃, ?_, Or.inr ⟨h3t, h3sm⟩, Or.inr ⟨Or.inl h3t, ?_⟩, h31, h32⟩

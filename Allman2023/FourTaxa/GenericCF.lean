@@ -134,9 +134,6 @@ theorem splitOffAt_mono {D D' : Set E} (hDD : D ⊆ D') {e : E} {s : QuartetTree
   exact ⟨P, hP, fun x hx hr => hdom x hx (hr.mono (Set.insert_subset_insert hDD)),
     fun x hx hb => hnb x hx ⟨fun h => hb.1 (hDD h), hb.2.mono hDD⟩⟩
 
-@[deprecated (since := "2026-11-24")]
-alias _root_.Phylogenetics.RootedNetwork.SplitOffAt.mono := splitOffAt_mono
-
 /-- An arc of length `3` that induces the split of `s` off a deletion makes the CF of `s` more than
 `3/4` (the source's "`CF_{ab|cd}` can be made as close to 1 as desired"). -/
 theorem three_quarters_lt_nmscCF (hN : N.IsPhylogenetic) {D : Set E} (hD : N.IsDeletion D)

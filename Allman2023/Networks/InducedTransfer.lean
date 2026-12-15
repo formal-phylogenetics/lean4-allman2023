@@ -444,10 +444,10 @@ theorem inducedHasStarTopology_iff [Fintype X] {a b c d : X} (h : ({a, b, c, d} 
   let b' : ↥(Q : Set X) := ⟨b, by simp [Q]⟩
   let c' : ↥(Q : Set X) := ⟨c, by simp [Q]⟩
   let d' : ↥(Q : Set X) := ⟨d, by simp [Q]⟩
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have sne : ∀ {x y : ↥(Q : Set X)}, x.1 ≠ y.1 → x ≠ y := fun hxy he => hxy (congrArg Subtype.val he)
   have h' : ({a', b', c', d'} : Finset ↥(Q : Set X)).card = 4 :=
-    TreeMetric.card_four_of_ne (sne hab) (sne hac) (sne had) (sne hbc) (sne hbd) (sne hcd)
+    Finset.card_four_of_ne (sne hab) (sne hac) (sne had) (sne hbc) (sne hbd) (sne hcd)
   have hsub : ∀ inst : DecidablePred (· ∈ (Q : Set X)), @Finset.subtype X (· ∈ (Q : Set X)) inst Q = {a', b', c', d'} := by
     intro inst
     ext z

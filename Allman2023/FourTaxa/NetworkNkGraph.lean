@@ -423,7 +423,7 @@ include hd
 
 theorem indegree_taxon [Fintype X] (hX : Fintype.card X = 4) (x : X) :
     (networkNk k a b c d).graph.indegree (.taxon x) = 1 := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hall : x = a ∨ x = b ∨ x = c ∨ x = d := by
     have hu : ({a, b, c, d} : Finset X) = univ :=
       eq_univ_of_card _ (by rw [hd, hX])
@@ -447,7 +447,7 @@ theorem indegree_taxon [Fintype X] (hX : Fintype.card X = 4) (x : X) :
 
 theorem exists_target_eq [Fintype X] (hX : Fintype.card X = 4) (v : Vertex k X) (hv : v ≠ .root) :
     ∃ e, (networkNk k a b c d).graph.target e = v := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   cases v with
   | root => exact absurd rfl hv
   | cherry => exact ⟨.stem, rfl⟩
@@ -713,7 +713,7 @@ include hd in
 /-- The stem is the only arc crossing its side. -/
 theorem crosses_stemSide_iff (f : Edge k) :
     (networkNk k a b c d).graph.Crosses f (stemSide a b) ↔ f = .stem := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   unfold DirectedMultigraph.Crosses
   cases f <;> simp [source_step, source_bottomTaxon, source_tree, source_stem, target_rootTop, target_step, target_tree, heapNode, hac.symm,
     had.symm, hbc.symm, hbd.symm]
@@ -730,7 +730,7 @@ include hd in
 /-- `𝒩(k)⁺` displays `ab|cd`. -/
 theorem displays_treeOfBlobs_networkNk :
     Displays (treeOfBlobs (networkNk k a b c d)) (quartetTree a b c d hd) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   refine ⟨{a, b}, ?_, ?_⟩
   · rw [mem_treeOfBlobs_iff]
     refine ⟨⟨a, by simp⟩, ⟨c, by simp [hac.symm, hbc.symm]⟩, hasCutSplit_stem hd⟩
@@ -943,14 +943,14 @@ def cSide (c : X) : Set (Vertex k X) := {.taxon c}
 omit [Fintype X] in
 include hd in
 theorem crosses_rootSide_iff (f : Edge k) : (networkNk k a b c d).graph.Crosses f (rootSide d) ↔ f = .rootTop := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   unfold DirectedMultigraph.Crosses rootSide
   cases f <;> simp [source_step, source_bottomTaxon, source_tree, source_stem, target_rootTop, target_step, target_tree, heapNode, had, hbd, hcd]
 
 omit [Fintype X] in
 include hd in
 theorem crosses_cSide_iff (f : Edge k) : (networkNk k a b c d).graph.Crosses f (cSide c) ↔ f = .bottomTaxon := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   unfold DirectedMultigraph.Crosses cSide
   cases f <;> simp [source_step, source_bottomTaxon, source_tree, source_stem, target_rootTop, target_step, target_tree, heapNode, hac, hbc, hcd.symm]
 

@@ -125,8 +125,8 @@ theorem exists_two_nonCuts (hN : N.IsPhylogenetic) {p q : V} (hne : p ≠ q) (h 
   have hcp : c ≠ p := by
     rintro rfl
     rcases hl' with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-    · exact NMSC.source_ne_target hN f₁ (h₁.trans h₂.symm)
-    · exact NMSC.source_ne_target hN f₁ (h₁.trans h₂.symm)
+    · exact hN.source_ne_target f₁ (h₁.trans h₂.symm)
+    · exact hN.source_ne_target f₁ (h₁.trans h₂.symm)
   have hat₁ : f₁ ∈ TreeSuppression.edgesAt N.graph p := by
     rcases hl' with ⟨h₁, -⟩ | ⟨-, h₂⟩
     · exact Or.inl h₁
@@ -252,7 +252,7 @@ theorem not_walks_blobEdges (hN : IsBinaryNetwork N) {v : V} {Q : Finset X} (hQ 
       simp only [Finset.mem_insert, Finset.mem_singleton] at hx
       rw [Set.Finite.mem_toFinset]
       rcases hx with rfl | rfl | rfl | rfl <;> assumption
-    have hc : ({f, g, f₁, f₂} : Finset E).card = 4 := TreeMetric.card_four_of_ne hno.1 hno.2.1 hno.2.2 hne₁ hne₂ hne
+    have hc : ({f, g, f₁, f₂} : Finset E).card = 4 := Finset.card_four_of_ne hno.1 hno.2.1 hno.2.2 hne₁ hne₂ hne
     have hle := Finset.card_le_card hsub
     rw [hc, ← Set.ncard_eq_toFinset_card _] at hle
     have := ncard_edgesAt_le_three hN p
@@ -312,7 +312,7 @@ theorem isDeterminedBy_of_not_walks_blobEdges (hN : N.IsPhylogenetic) {b : N.gra
       have hg := nodeDegree_leaf hN s
       have hs' := Bridges.eq_of_blobOf_eq_of_nodeDegree_eq_one hg (h₁.trans hsb.symm)
       have ht' := Bridges.eq_of_blobOf_eq_of_nodeDegree_eq_one hg (h₂.trans hsb.symm)
-      exact NMSC.source_ne_target hN e (hs'.trans ht'.symm)
+      exact hN.source_ne_target e (hs'.trans ht'.symm)
     refine h s hs t ht hst ?_
     rw [hempty, Set.compl_empty]
     exact N.graph_connected hN _ _

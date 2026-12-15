@@ -186,7 +186,7 @@ theorem nmscCF_of_edge (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) {e f : E} (
     (hda : N.Dominates e a) (hdb : N.Dominates e b) (hsplit : ∀ g, N.graph.source g = N.graph.target e → ¬ (N.IsBelow g a ∧ N.IsBelow g b)) (hcn : ¬ N.IsBelow e c) (hdn : ¬ N.IsBelow e d)
     (hcf : N.Dominates f c) (hdf : ¬ N.IsBelow f d) {r : QuartetTree X} (hr : r.taxa = {a, b, c, d}) :
     nmscCF N θ 0 r = Real.exp (-θ.length e) * (1 / 3) + (1 - Real.exp (-θ.length e)) * (if ({a, b} : Finset X) ∈ r.val then 1 else 0) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hρ : (0 : ℝ) ≤ 0 ∧ (0 : ℝ) ≤ 1 := ⟨le_rfl, zero_le_one⟩
   set q : Finset X := {a, b, c, d} with hqdef
   set P : Finset X := {a, b} with hPdef
@@ -259,7 +259,7 @@ theorem nmscCF_of_root (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) {e₀ e₁ 
     {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) (hda : N.Dominates e₀ a) (hdb : N.Dominates e₀ b) (hsplit₀ : ∀ g, N.graph.source g = N.graph.target e₀ → ¬ (N.IsBelow g a ∧ N.IsBelow g b)) (hcn : ¬ N.IsBelow e₀ c) (hdn : ¬ N.IsBelow e₀ d)
     (hdc : N.Dominates e₁ c) (hdd : N.Dominates e₁ d) (hsplit₁ : ∀ g, N.graph.source g = N.graph.target e₁ → ¬ (N.IsBelow g c ∧ N.IsBelow g d)) (han : ¬ N.IsBelow e₁ a) (hbn : ¬ N.IsBelow e₁ b) :
     nmscCF N θ 0 (quartetTree a b c d h) = 1 - 2 / 3 * Real.exp (-(θ.length e₀ + θ.length e₁)) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hρ : (0 : ℝ) ≤ 0 ∧ (0 : ℝ) ≤ 1 := ⟨le_rfl, zero_le_one⟩
   set r := quartetTree a b c d h with hrdef
   have hr : r.taxa = {a, b, c, d} := quartetTree_taxa _ _ _ _ _
@@ -451,8 +451,8 @@ theorem isBridge_of_isTrivialBlob (hN : N.IsPhylogenetic) {w : V} (hw : IsTrivia
     have : u ∈ blobNodes N.graph (blobOf N.graph w) := hu
     rwa [hv] at this
   rcases hf with rfl | rfl
-  · exact NMSC.source_ne_target hN f ((hmem _ rfl).trans (hmem _ hst.symm).symm)
-  · exact NMSC.source_ne_target hN f ((hmem _ hst).trans (hmem _ rfl).symm)
+  · exact hN.source_ne_target f ((hmem _ rfl).trans (hmem _ hst.symm).symm)
+  · exact hN.source_ne_target f ((hmem _ hst).trans (hmem _ rfl).symm)
 
 omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
 /-- **A node alone in its blob, other than the root and the taxa, is a tree node**: a hybrid edge is not a cut edge. -/
@@ -540,7 +540,7 @@ theorem edge_length_eq (hN : IsBinaryNetwork N) (hX : Nontrivial X) {e : E} (hu 
   have hbc : b ≠ c := fun h' => hcn (h' ▸ hbb)
   have hbd : b ≠ d := fun h' => hdn (h' ▸ hbb)
   have hcd : c ≠ d := fun h' => hdf (h' ▸ hc)
-  have h := TreeMetric.card_four_of_ne hab hac had hbc hbd hcd
+  have h := Finset.card_four_of_ne hab hac had hbc hbd hcd
   refine ⟨a, b, c, d, h, fun θ hθ => neg_log_eq ?_⟩
   rw [nmscCF_of_edge hP hθ hsf hu' h (dominates_of_isBridge hP hbe hba) (dominates_of_isBridge hP hbe hbb) hsplit hcn hdn (dominates_of_isBridge hP hbf hc) hdf (quartetTree_taxa _ _ _ _ _)]
   simp [quartetTree_val]
@@ -592,7 +592,7 @@ theorem root_length_eq (hN : IsBinaryNetwork N) {e₀ e₁ : E} (hs : N.graph.so
   have hbc : b ≠ c := fun h' => hcn (h' ▸ hbb)
   have hbd : b ≠ d := fun h' => hdn (h' ▸ hbb)
   have hcd : c ≠ d := fun h' => hdk (h' ▸ hc)
-  have h := TreeMetric.card_four_of_ne hab hac had hbc hbd hcd
+  have h := Finset.card_four_of_ne hab hac had hbc hbd hcd
   refine ⟨a, b, c, d, h, fun θ hθ => ?_⟩
   rw [nmscCF_of_root hP hθ hs hu₀ hu₁ h (dominates_of_isBridge hP hb₀ hba) (dominates_of_isBridge hP hb₀ hbb) hsplit₀ hcn hdn (dominates_of_isBridge hP hb₁ hbc') (dominates_of_isBridge hP hb₁ hbd') hsplit₁ han hbn]
   have : 3 / 2 * (1 - (1 - 2 / 3 * Real.exp (-(θ.length e₀ + θ.length e₁)))) = Real.exp (-(θ.length e₀ + θ.length e₁)) := by ring
@@ -621,7 +621,7 @@ theorem lsaNode_ne_of_blobOf_eq {u : V} (hu : u ≠ lsaNode hN hX) (hb : blobOf 
   have hs₂ := hsrc hat₂ hn₂
   have hto : ∀ {g}, N.graph.source g = lsaNode hN hX → g ∈ nonCutsIn N.graph Set.univ → N.graph.target g = u := by
     intro g hs hg
-    refine huniq _ (fun h' => NMSC.source_ne_target hP g (hs.trans h'.symm)) ?_
+    refine huniq _ (fun h' => hP.source_ne_target g (hs.trans h'.symm)) ?_
     have he : blobOf N.graph (N.graph.source g) = blobOf N.graph (N.graph.target g) := N.graph.quotient_eq_of_not_isBridge (hcut hg)
     rw [← he, hs]
     exact hb

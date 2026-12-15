@@ -518,13 +518,13 @@ theorem dominatesOff_of_uniqueParents (hN : N.IsPhylogenetic) {q : Finset X} {v 
     induction hw with
     | refl =>
       intro hl hav
-      obtain ⟨f, hf, hft, -⟩ := hav.exists_last (target_ne_root_of_isPhylogenetic hN e).symm
+      obtain ⟨f, hf, hft, -⟩ := hav.exists_last (hN.target_ne_root e).symm
       obtain ⟨hfe, hfD⟩ := hnotin hf
       exact hfe (hT _ hv' (hne _ .refl) (hnon _ hl) f e hfD he hft rfl)
     | @tail b c hb hbc ih =>
       obtain ⟨f, hf, rfl, rfl⟩ := hbc
       intro hl hav
-      obtain ⟨g, hg, hgt, hp⟩ := hav.exists_last (target_ne_root_of_isPhylogenetic hN f).symm
+      obtain ⟨g, hg, hgt, hp⟩ := hav.exists_last (hN.target_ne_root f).symm
       obtain ⟨-, hgD⟩ := hnotin hg
       have hbf : N.ReachesOff D (N.graph.target e) (N.graph.target f) := ReachesOff.tail_arc hb hf
       have hgf : g = f := hT _ (hv'.trans hbf) (hne _ hbf) (hnon _ hl) g f hgD hf hgt rfl

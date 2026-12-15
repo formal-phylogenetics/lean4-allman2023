@@ -6,6 +6,7 @@ public import Phylogenetics.Tree.Splits
 public import Phylogenetics.Network.CutHierarchy
 public import Phylogenetics.Tree.Splice
 public import Allman2023.Basic.Data.Finset.Card
+public import Phylogenetics.ForMathlib.Data.Finset.Card
 
 /-!
 # Allman, Baños, Mitchell, Rhodes 2023: Definitions 14 and 15, generic parameters, and what can be identified
@@ -92,7 +93,7 @@ omit [Fintype X] in
 /-- `ab|cd` is not `ac|bd`. -/
 theorem quartetTree_ne_acbd {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) :
     quartetTree a b c d h ≠ quartetTree a c b d (card_acbd h) := fun heq => by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hv : ({{a, b}, {c, d}} : Finset (Finset X)) = {{a, c}, {b, d}} := congrArg Subtype.val heq
   have hm : ({a, b} : Finset X) ∈ ({{a, c}, {b, d}} : Finset (Finset X)) := hv ▸ by simp
   simp only [mem_insert, mem_singleton, Finset.ext_iff] at hm
@@ -110,7 +111,7 @@ omit [Fintype X] in
 /-- `ab|cd` is not `ad|bc`. -/
 theorem quartetTree_ne_adbc {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) :
     quartetTree a b c d h ≠ quartetTree a d b c (card_adbc h) := fun heq => by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hv : ({{a, b}, {c, d}} : Finset (Finset X)) = {{a, d}, {b, c}} := congrArg Subtype.val heq
   have hm : ({a, b} : Finset X) ∈ ({{a, d}, {b, c}} : Finset (Finset X)) := hv ▸ by simp
   simp only [mem_insert, mem_singleton, Finset.ext_iff] at hm
@@ -129,7 +130,7 @@ omit [Fintype V] [Fintype E] in
 theorem treesOn_eq {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) :
     treesOn ({a, b, c, d} : Finset X) =
       {quartetTree a b c d h, quartetTree a c b d (card_acbd h), quartetTree a d b c (card_adbc h)} := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hsub : ({quartetTree a b c d h, quartetTree a c b d (card_acbd h), quartetTree a d b c (card_adbc h)} :
       Finset (QuartetTree X)) ⊆ treesOn {a, b, c, d} := by
     intro r hr

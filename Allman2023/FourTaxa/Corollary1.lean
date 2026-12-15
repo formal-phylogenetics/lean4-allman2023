@@ -48,9 +48,9 @@ theorem forGenericParams_inducedDetectable (hN : IsBinaryNetwork N) (Q : Finset 
   rintro θ ⟨hθ, hnot⟩
   refine ⟨hθ, isMetric_inducedParams hN hθ (Q : Set X) hnt, fun hall => hnot fun a b c d h => ?_⟩
   have h' : ({a, b, c, d} : Finset (Q : Set X)).card = 4 := by
-    obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ := ne_of_card_four h
+    obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ := Finset.ne_of_card_four h
     have sne : ∀ {x y : (Q : Set X)}, x.1 ≠ y.1 → x ≠ y := fun hxy he => hxy (congrArg Subtype.val he)
-    exact TreeMetric.card_four_of_ne (sne h₁) (sne h₂) (sne h₃) (sne h₄) (sne h₅) (sne h₆)
+    exact Finset.card_four_of_ne (sne h₁) (sne h₂) (sne h₃) (sne h₄) (sne h₅) (sne h₆)
   have := hall a b c d h'
   rw [cfTriple_induced hN hθ hnt h' h] at this
   exact this
@@ -112,9 +112,9 @@ theorem corollary1 (hN : IsBinaryNetwork N) :
     have hc : Fintype.card (({a, b, c, d} : Finset X) : Set X) = 4 := by
       rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq, Set.ncard_coe_finset]
       exact h
-    obtain ⟨n₁, n₂, n₃, n₄, n₅, n₆⟩ := ne_of_card_four h
+    obtain ⟨n₁, n₂, n₃, n₄, n₅, n₆⟩ := Finset.ne_of_card_four h
     have sne : ∀ {x y : (({a, b, c, d} : Finset X) : Set X)}, x.1 ≠ y.1 → x ≠ y := fun hxy he => hxy (congrArg Subtype.val he)
-    have hp' := TreeMetric.card_four_of_ne (a := (⟨a, by simp⟩ : (({a, b, c, d} : Finset X) : Set X))) (b := ⟨b, by simp⟩) (c := ⟨c, by simp⟩) (d := ⟨d, by simp⟩)
+    have hp' := Finset.card_four_of_ne (a := (⟨a, by simp⟩ : (({a, b, c, d} : Finset X) : Set X))) (b := ⟨b, by simp⟩) (c := ⟨c, by simp⟩) (d := ⟨d, by simp⟩)
       (sne n₁) (sne n₂) (sne n₃) (sne n₄) (sne n₅) (sne n₆)
     rcases Bridges.Trd_hasStar_or_hasQuartet (induced_isBinaryNetwork hN _ (Finset.nontrivial_coe_of_card_eq_four h)) hc hp' with hS | hS | hS | hS
     · exact hS

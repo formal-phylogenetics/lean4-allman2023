@@ -6,7 +6,7 @@ import only Mathlib.
 
 | File | Contents | Where it could go |
 | --- | --- | --- |
-| `Data/Finset/Card.lean` | the elements of a set of five are distinct (`Finset.ne_of_card_eq_five`); a set of four is nontrivial and has four names (`Finset.nontrivial_coe_of_card_eq_four`, `Finset.exists_eq_of_card_eq_four`); a third element of a set of two (`Finset.eq_of_mem_of_card_eq_two`); a type of four elements is nontrivial, has four distinct elements, and four distinct elements are all of it (`Fintype.nontrivial_of_card_eq_four`, `Fintype.exists_card_eq_four`, `Fintype.eq_or_eq_or_eq_or_eq_of_card_eq_four`) | `Mathlib/Data/Finset/Card.lean`, `Mathlib/Data/Fintype/Card.lean` |
+| `Data/Finset/Card.lean` | a set of four is nontrivial and has four names (`Finset.nontrivial_coe_of_card_eq_four`, `Finset.exists_eq_of_card_eq_four`); a third element of a set of two (`Finset.eq_of_mem_of_card_eq_two`); a type of four elements is nontrivial (`Fintype.nontrivial_of_card_eq_four`) | `Mathlib/Data/Finset/Card.lean`, `Mathlib/Data/Fintype/Card.lean` |
 | `Data/Finset/Iterate.lean` | a map on finite sets that never removes an element is fixed after as many steps as the type has elements (`Finset.iterate_card_fixed_of_subset`) | `Mathlib/Data/Fintype/Card.lean` |
 | `Data/Set/Subtype.lean` | the image in the ambient type of the complement of a point of a subtype (`Set.image_val_compl_singleton`) | `Mathlib/Data/Set/Image.lean` |
 | `Algebra/BigOperators/Pi.lean` | a sum over all functions of a quantity read on a subtype (`Fintype.sum_comp_restrict`) | `Mathlib/Data/Fintype/BigOperators.lean` |

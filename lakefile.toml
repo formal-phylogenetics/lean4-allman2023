@@ -13,19 +13,19 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Phylogenetics"
 git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
-rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
+rev = "20f36114cc17a2e4a40c12185693c7ceef19c1ce"
 
 # The hub above this paper's: what the papers on network estimation share.
 [[require]]
 name = "PhyloNetwork"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-network"
-rev = "b50faaff58b25bb82738ceda317768bdbd857111"
+rev = "6aed3ba9d8bad383dbc1d65da8eb1ca54e4ef6aa"
 
 # The hub of the tree-of-blobs papers: what only they share.
 [[require]]
 name = "TreeOfBlobs"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-tree-of-blobs"
-rev = "7cd38af93087fc41c305e27e19011d25f429d783"
+rev = "7063fc7b1fc63446045324210ffbed01bec0950c"
 
 [[require]]
 name = "mathlib"

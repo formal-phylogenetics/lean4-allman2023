@@ -36,7 +36,7 @@ theorem ncard_edgesAt (hN : N.IsPhylogenetic) (v : V) : (edgesAt N v).ncard = no
     tauto
   rw [hset, Set.ncard_union_eq _ (Set.toFinite _) (Set.toFinite _)]
   · rfl
-  · refine Set.disjoint_left.2 fun e h₁ h₂ => NMSC.source_ne_target hN e ?_
+  · refine Set.disjoint_left.2 fun e h₁ h₂ => hN.source_ne_target e ?_
     exact (show N.graph.source e = v from h₂).trans (show N.graph.target e = v from h₁).symm
 
 theorem blobOf_eq_iff_of_isTrivialBlob {v : V} (hv : IsTrivialBlob N.graph (blobOf N.graph v)) (u : V) : blobOf N.graph u = blobOf N.graph v ↔ u = v := by
@@ -64,7 +64,7 @@ theorem incidentCutEdges_of_isTrivialBlob (hN : N.IsPhylogenetic) {v : V} (hv : 
     · exact Or.inr h
   · intro h
     refine ⟨TrivialEdges.isBridge_of_isTrivialBlob hN hv h, ?_⟩
-    have hne := NMSC.source_ne_target hN e
+    have hne := hN.source_ne_target e
     rcases h with h | h
     · exact Or.inl ⟨h, fun h' => hne (h.trans h'.symm)⟩
     · exact Or.inr ⟨h, fun h' => hne (h'.trans h.symm)⟩
@@ -335,7 +335,7 @@ theorem two_le_ncard_of_not_isTrivialBlob (hN : N.IsPhylogenetic) {v : V} (hv : 
   have hnb : N.graph.Walks {f}ᶜ (N.graph.source f) (N.graph.target f) := by
     by_contra hno
     exact hfb (hwalk.2 hno)
-  have hne := NMSC.source_ne_target hN f
+  have hne := hN.source_ne_target f
   have hfin : ∀ y, y ≠ v → N.graph.Walks {f}ᶜ v y → (N.graph.source f = v ∧ N.graph.target f = y ∨ N.graph.target f = v ∧ N.graph.source f = y) → False := by
     intro y hyv hy hends
     rcases hinv y hy with h | ⟨g, S, -, hgf, hvS, hS, hyS⟩
@@ -411,7 +411,7 @@ theorem ncard_edges_of_isLevelOne [Fintype V] [Fintype E] (hN : IsBinaryNetwork 
         · exact ⟨Or.inr h2, h1⟩
         · exact ⟨Or.inl h2, h1⟩
     rw [hset, Set.ncard_coe_finset, Finset.card_union_of_disjoint]
-    refine Finset.disjoint_left.2 fun e h₁ h₂ => NMSC.source_ne_target hP e ?_
+    refine Finset.disjoint_left.2 fun e h₁ h₂ => hP.source_ne_target e ?_
     exact (Finset.mem_filter.1 h₂).2.trans (Finset.mem_filter.1 h₁).2.symm
   -- at most one hybrid node
   let hyb : Finset V := W.filter fun u => 2 ≤ N.graph.indegree u
@@ -895,7 +895,7 @@ theorem not_both_below_of_isTreeNetwork (hN : IsBinaryNetwork N) (ht : IsTreeNet
       · exact (hP.leaf_injective h).symm
       · exact absurd hf ((N.graph.outdegree_eq_zero_iff _).mp ((hP.leaves _).mpr ⟨u, rfl⟩) f)
     exact hxy ((hreach hx).trans (hreach hy).symm)
-  obtain ⟨p, g₁, g₂, -, -, hg₁, hg₂, hne, hall⟩ := TrivialEdges.exists_edges_of_isTrivialBlob hN (isTrivialBlob_of_isTreeNetwork hP ht _) (NMSC.target_ne_root hP e) hleaf
+  obtain ⟨p, g₁, g₂, -, -, hg₁, hg₂, hne, hall⟩ := TrivialEdges.exists_edges_of_isTrivialBlob hN (isTrivialBlob_of_isTreeNetwork hP ht _) (hP.target_ne_root e) hleaf
   have hbelow : ∀ {g : E} {u : X}, N.graph.source g = N.graph.target e → N.IsBelow g u → u = x ∨ u = y := fun hs hu =>
     hbe _ (Relation.ReflTransGen.head ⟨_, hs, rfl⟩ hu)
   intro g hg ⟨h₁, h₂⟩
@@ -915,12 +915,12 @@ theorem first_of_isTreeNetwork (hN : IsBinaryNetwork N) (ht : IsTreeNetwork N) (
     ∃ t, 0 < t ∧ nmscCF N θ 0 (quartetTree x y z w h) = 1 - 2 / 3 * Real.exp (-t) := by
   have hP := hN.isPhylogenetic
   have hbr := isBridge_of_isTreeNetwork hP ht
-  obtain ⟨hxy, hxz, hxw, hyz, hyw, hzw⟩ := ne_of_card_four h
+  obtain ⟨hxy, hxz, hxw, hyz, hyw, hzw⟩ := Finset.ne_of_card_four h
   have hall := Fintype.eq_or_eq_or_eq_or_eq_of_card_eq_four hcard h
   have huniq : ∀ {g g' : E}, N.graph.target g = N.graph.target g' → g = g' := by
     intro g g' hgg
     exact (Set.ncard_le_one (Set.toFinite _)).1 (ht (N.graph.target g')) g hgg g' rfl
-  have hlen : ∀ e : E, 0 < θ.length e := fun e => hθ.1 e (le_antisymm (ht _) (hP.nonroot_indegree _ (NMSC.target_ne_root hP e)))
+  have hlen : ∀ e : E, 0 < θ.length e := fun e => hθ.1 e (le_antisymm (ht _) (hP.nonroot_indegree _ (hP.target_ne_root e)))
   have hxb := hx.isBelow hP
   have hyb := hy.isBelow hP
   have hbe : ∀ u, N.IsBelow f u → u = x ∨ u = y := by
@@ -989,7 +989,7 @@ theorem first_of_isTreeNetwork (hN : IsBinaryNetwork N) (ht : IsTreeNetwork N) (
 theorem cfTriple_of_isTreeNetwork (hN : IsBinaryNetwork N) (ht : IsTreeNetwork N) (hcard : Fintype.card X = 4) {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4)
     (hT : (Trd hN (Fintype.nontrivial_of_card_eq_four hcard)).HasQuartetTopology a b c d) {θ : MetricData E} (hθ : N.IsMetric θ) :
     ∃ t, 0 < t ∧ cfTriple N θ a b c d h = (1 - 2 / 3 * Real.exp (-t), Real.exp (-t) / 3, Real.exp (-t) / 3) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   obtain ⟨f, ⟨P, hP, hd, hn⟩, -⟩ := exists_edge_of_rootedForm hN hcard h hT
   have hdom : ∀ x ∈ P, N.Dominates f.1 x := fun x hx => dominatesOff_empty_iff.mp (hd x hx)
   have hnb : ∀ x ∈ (quartetTree a b c d h).taxa, x ∉ P → ¬ N.IsBelow f.1 x := fun x hx hxP hb =>

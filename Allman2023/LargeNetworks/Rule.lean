@@ -7,6 +7,7 @@ public import Phylogenetics.NMSC.Defs
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Allman2023.Basic.Data.Finset.Card
+public import Phylogenetics.ForMathlib.Data.Finset.Card
 
 /-!
 # Allman, Baños, Mitchell, Rhodes 2023: the tree of blobs of a species network
@@ -226,7 +227,7 @@ theorem lemma3_resolves (hN : N.IsPhylogenetic) {Y : Finset X} {a b c d α : X} 
     (hor : (N.IsBelow e₀ a ∧ N.IsBelow e₀ b ∧ ¬ N.IsBelow e₀ c ∧ ¬ N.IsBelow e₀ d) ∨
       (¬ N.IsBelow e₀ a ∧ ¬ N.IsBelow e₀ b ∧ N.IsBelow e₀ c ∧ N.IsBelow e₀ d))
     (hB : ¬ Resolves N Y {a, b, c, d}) : ¬ Resolves N (Y.erase d) {a, b, c, α} := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h4
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h4
   have hq : ({a, b, c, d} : Finset X) ⊆ Y := by
     intro x hx
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
@@ -240,7 +241,7 @@ theorem lemma3_resolves (hN : N.IsPhylogenetic) {Y : Finset X} {a b c d α : X} 
     · exact Finset.mem_erase.mpr ⟨hcd, hc⟩
     · exact Finset.mem_erase.mpr ⟨hαd, hα⟩
   have h4' : ({a, b, c, α} : Finset X).card = 4 :=
-    TreeMetric.card_four_of_ne hab hac hαa.symm hbc hαb.symm hαc.symm
+    Finset.card_four_of_ne hab hac hαa.symm hbc hαb.symm hαc.symm
   obtain ⟨v₀, hv₀, hdet⟩ := (not_resolves_iff_exists_determines hN hq h4).mp hB
   -- the arc `e₀` gives a side of a cut edge of the subgraph induced on `Y \ {α}`
   have hmem : ∀ {x : X}, x ∈ Y → x ≠ α → x ∈ ((Y.erase α : Finset X) : Set X) := fun hx hne =>
@@ -269,7 +270,7 @@ theorem lemma3_resolves (hN : N.IsPhylogenetic) {Y : Finset X} {a b c d α : X} 
 omit [Fintype X] in
 /-- The separated taxa of a quartet `ab|cd`, as the rule uses them: `a, d` are on different sides. -/
 theorem separated_quartetTree {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) : Separated (quartetTree a b c d h) a d := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   refine ⟨by simp, by simp, fun B hB ⟨h1, h2⟩ => ?_⟩
   simp only [quartetTree_val, Finset.mem_insert, Finset.mem_singleton] at hB
   rcases hB with rfl | rfl
@@ -434,7 +435,7 @@ private theorem closure_aux (hN : N.IsPhylogenetic) (n : ℕ) :
             · exact Or.inr (Or.inr (Or.inr h))
         · rintro (rfl | rfl | rfl | rfl) <;> assumption
       have h4 : ({a, b, c, d} : Finset X).card = 4 := hqe ▸ hq
-      obtain ⟨hab', hac, had, hbc, hbd, hcd'⟩ := ne_of_card_four h4
+      obtain ⟨hab', hac, had, hbc, hbd, hcd'⟩ := Finset.ne_of_card_four h4
       have hαa : α ≠ a := fun h => hαq (h ▸ haq)
       have hαb : α ≠ b := fun h => hαq (h ▸ hbq)
       have hαc : α ≠ c := fun h => hαq (h ▸ hcq)
@@ -449,7 +450,7 @@ private theorem closure_aux (hN : N.IsPhylogenetic) (n : ℕ) :
       -- Lemma 3, twice
       have hL₁ := lemma3_resolves hN h4 ha hb hc hd hαY hαa hαb hαc hαd hcut' (Or.inl ⟨Ba, Bb, Nc, Nd⟩) hR
       have h4r : ({d, c, b, a} : Finset X).card = 4 :=
-        TreeMetric.card_four_of_ne hcd'.symm hbd.symm had.symm hbc.symm hac.symm hab'.symm
+        Finset.card_four_of_ne hcd'.symm hbd.symm had.symm hbc.symm hac.symm hab'.symm
       have hL₂ := lemma3_resolves hN h4r hd hc hb ha hαY hαd hαc hαb hαa hcut' (Or.inr ⟨Nd, Nc, Bb, Ba⟩)
         (by
           rwa [show ({d, c, b, a} : Finset X) = {a, b, c, d} by
@@ -464,7 +465,7 @@ private theorem closure_aux (hN : N.IsPhylogenetic) (n : ℕ) :
         have := Finset.card_pos.mpr ⟨d, hd⟩
         omega
       have hI₁ := ih _ hlt₁ (Y.erase d) rfl {a, b, c, α}
-        (TreeMetric.card_four_of_ne hab' hac hαa.symm hbc hαb.symm hαc.symm)
+        (Finset.card_four_of_ne hab' hac hαa.symm hbc hαb.symm hαc.symm)
         (by
           intro x hx
           simp only [Finset.mem_insert, Finset.mem_singleton] at hx
@@ -474,7 +475,7 @@ private theorem closure_aux (hN : N.IsPhylogenetic) (n : ℕ) :
           · exact Finset.mem_erase.mpr ⟨hcd', hc⟩
           · exact Finset.mem_erase.mpr ⟨hαd, hαY⟩) hL₁
       have hI₂ := ih _ hlt₂ (Y.erase a) rfl {d, c, b, α}
-        (TreeMetric.card_four_of_ne hcd'.symm hbd.symm hαd.symm hbc.symm hαc.symm hαb.symm)
+        (Finset.card_four_of_ne hcd'.symm hbd.symm hαd.symm hbc.symm hαc.symm hαb.symm)
         (by
           intro x hx
           simp only [Finset.mem_insert, Finset.mem_singleton] at hx
@@ -612,8 +613,8 @@ theorem rule_core (hN : N.IsPhylogenetic) {a b c d e : X} (h5 : ({a, b, c, d, e}
     fun x => walks_ancestral hN hv (N.leaf_mem_ancestralVertices (hU x))
   have h3 : ({b, c, d} : Finset X).card = 3 := by
     rw [Finset.card_insert_of_notMem (by simp [hbc, hbd]), Finset.card_pair hcd]
-  have h4₁ : ({a, b, c, d} : Finset X).card = 4 := TreeMetric.card_four_of_ne hab hac had hbc hbd hcd
-  have h4₂ : ({b, c, d, e} : Finset X).card = 4 := TreeMetric.card_four_of_ne hbc hbd hbe hcd hce hde
+  have h4₁ : ({a, b, c, d} : Finset X).card = 4 := Finset.card_four_of_ne hab hac had hbc hbd hcd
+  have h4₂ : ({b, c, d, e} : Finset X).card = 4 := Finset.card_four_of_ne hbc hbd hbe hcd hce hde
   have hsub₂ : ({b, c, d} : Finset X) ⊆ {b, c, d, e} := by
     intro x hx
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx ⊢
@@ -657,15 +658,15 @@ theorem rule_core (hN : N.IsPhylogenetic) {a b c d e : X} (h5 : ({a, b, c, d, e}
     rcases ht with rfl | rfl | rfl
     · have hset : ({a, b, c, e} : Finset X) = {a, e, b, c} := by grind
       rw [hset] at hrule
-      exact not_separating hN hS (TreeMetric.card_four_of_ne hae hab hac hbe.symm hce.symm hbc) hA
+      exact not_separating hN hS (Finset.card_four_of_ne hae hab hac hbe.symm hce.symm hbc) hA
         (hmemA hga.2) (hmemA hge.2) (hnmemA hbT) (hnmemA hcT) hrule
     · have hset : ({a, b, d, e} : Finset X) = {a, e, b, d} := by grind
       rw [hset] at hrule
-      exact not_separating hN hS (TreeMetric.card_four_of_ne hae hab had hbe.symm hde.symm hbd) hA
+      exact not_separating hN hS (Finset.card_four_of_ne hae hab had hbe.symm hde.symm hbd) hA
         (hmemA hga.2) (hmemA hge.2) (hnmemA hbT) (hnmemA hdT) hrule
     · have hset : ({a, c, d, e} : Finset X) = {a, e, c, d} := by grind
       rw [hset] at hrule
-      exact not_separating hN hS (TreeMetric.card_four_of_ne hae hac had hce.symm hde.symm hcd) hA
+      exact not_separating hN hS (Finset.card_four_of_ne hae hac had hce.symm hde.symm hcd) hA
         (hmemA hga.2) (hmemA hge.2) (hnmemA hcT) (hnmemA hdT) hrule
   -- "so that all 5 paths from `a, b, c, d, e` first meet at `v`"
   obtain ⟨ge, hge⟩ := hlead e
@@ -694,11 +695,11 @@ theorem rule_core (hN : N.IsPhylogenetic) {a b c d e : X} (h5 : ({a, b, c, d, e}
   simp only [Finset.mem_insert, Finset.mem_singleton] at hq
   rcases hq with rfl | rfl | rfl
   · exact hfin _ (hsub (by simp) (by simp) (by simp) (by simp))
-      (TreeMetric.card_four_of_ne hab hac hae hbc hbe hce)
+      (Finset.card_four_of_ne hab hac hae hbc hbe hce)
   · exact hfin _ (hsub (by simp) (by simp) (by simp) (by simp))
-      (TreeMetric.card_four_of_ne hab had hae hbd hbe hde)
+      (Finset.card_four_of_ne hab had hae hbd hbe hde)
   · exact hfin _ (hsub (by simp) (by simp) (by simp) (by simp))
-      (TreeMetric.card_four_of_ne hac had hae hcd hce hde)
+      (Finset.card_four_of_ne hac had hae hcd hce hde)
 
 /-- **The closure under the inference rule reaches every B-quartet, at any degree.** This is the form for the later papers, which `ECToBlob.remark83_tinnik` needs, since that statement has no hypothesis on the degrees: from the 4-taxon sets with no cut-edge split on their induced networks, and the quartet trees of the others, the closure reaches every B-quartet of the network. The induction is on the taxa of an induced subgraph, in `closure_aux`, on the fixed network throughout.
 

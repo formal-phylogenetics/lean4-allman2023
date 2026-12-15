@@ -42,11 +42,11 @@ theorem theorem2 (hN : IsBinaryNetwork N) {a b c d e : X} (h5 : ({a, b, c, d, e}
   have : Finite X := hP.finite_taxa
   let _ : Fintype X := Fintype.ofFinite X
   obtain ⟨hab, hac, had, hae, hbc, hbd, hbe, hcd, hce, hde⟩ := Finset.ne_of_card_eq_five h5
-  have h₁ := TreeMetric.card_four_of_ne hab hac had hbc hbd hcd
-  have h₂ := TreeMetric.card_four_of_ne hbc hbd hbe hcd hce hde
-  have q₁ := TreeMetric.card_four_of_ne hab hac hae hbc hbe hce
-  have q₂ := TreeMetric.card_four_of_ne hab had hae hbd hbe hde
-  have q₃ := TreeMetric.card_four_of_ne hac had hae hcd hce hde
+  have h₁ := Finset.card_four_of_ne hab hac had hbc hbd hcd
+  have h₂ := Finset.card_four_of_ne hbc hbd hbe hcd hce hde
+  have q₁ := Finset.card_four_of_ne hab hac hae hbc hbe hce
+  have q₂ := Finset.card_four_of_ne hab had hae hbd hbe hde
+  have q₃ := Finset.card_four_of_ne hac had hae hcd hce hde
   have hr : ¬ IsTreelike N t ∨ ∃ s ∈ treesOn t, InducedCutSplit N s ∧ Separated s a e := by
     rcases hrule with ⟨u, v, w, z, h, rfl, htop, hsep⟩ | ⟨ht4, hB⟩
     · exact Or.inr ⟨quartetTree u v w z h, mem_treesOn.2 (quartetTree_taxa _ _ _ _ _),

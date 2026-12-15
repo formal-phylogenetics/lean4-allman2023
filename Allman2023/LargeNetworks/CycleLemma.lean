@@ -1021,7 +1021,7 @@ theorem lemma3_blob (hN : N.IsPhylogenetic) (h4 : ({a, b, c, d} : Finset X).card
     (hT₁ : OnlyCrosses N.graph (arcsOff N Y α) e₁ T₁) (ha₁ : N.leaf a ∉ T₁) (hb₁ : N.leaf b ∉ T₁)
     (hc₁ : N.leaf c ∈ T₁) (hd₁ : N.leaf d ∈ T₁) :
     ∃ v ∈ vertsOff N Y d, Determines N.graph (arcsOff N Y d) v N.leaf {a, b, c, α} := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h4
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h4
   have hWY : ∀ s ∈ ({a, b, c, d} : Finset X), N.graph.Walks (N.ancestralArcs (Y : Set X)) v₀ (N.leaf s) := by
     intro s hs
     refine walks_ancestral hN hv₀ (N.leaf_mem_ancestralVertices (Finset.mem_coe.mpr ?_))

@@ -552,7 +552,7 @@ theorem phiL_step {ℓ n : ℕ} (hℓ : ℓ ≤ k) (hn : n + 1 < 2 ^ k) (h₃ : 
       vertexKernel (networkNk k a b c d) (metricNk k ε M) 0 (heapNode (n + 1) (by omega) h₃)
         (arriving (networkNk k a b c d) (injNk k a b c d) top (heapNode (n + 1) (by omega) h₃)) fun t =>
           PhiL a b (Real.exp (-ε)) ℓ (n + 1) (overwrite (arcsInto (networkNk k a b c d) (heapNode (n + 1) (by omega) h₃)) top t) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hN := isPhylogenetic_networkNk (k := k) hd hX
   have hθ : (networkNk k a b c d).IsWeakMetric (metricNk k ε M) := (isMetric_metricNk hd hX hε hM).isWeakMetric
   have hρ : (0 : ℝ) ≤ 0 ∧ (0 : ℝ) ≤ 1 := ⟨le_rfl, zero_le_one⟩
@@ -821,7 +821,7 @@ include hd hX in
 theorem arriving_cherry {θ : MetricData (Edge k)} {ρ : ℝ} {bot top : Edge k → Finset (Finset X)}
     (hw : ∏ u ∈ stgT k, vertexWeight (networkNk k a b c d) θ ρ (injNk k a b c d) u bot top ≠ 0) :
     arriving (networkNk k a b c d) (injNk k a b c d) top .cherry = {{a}, {b}} := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hN := isPhylogenetic_networkNk (k := k) hd hX
   have hinj := validInj_injNk (k := k) (a := a) (b := b) (c := c) (d := d)
   have hD := downClosed_stgT (k := k) (a := a) (b := b) (c := c) (d := d)
@@ -902,7 +902,7 @@ theorem phiL_cherry (ℓ : ℕ) (bot top : Edge k → Finset (Finset X))
       vertexKernel (networkNk k a b c d) (metricNk k ε M) 0 .cherry
         (arriving (networkNk k a b c d) (injNk k a b c d) top .cherry) fun t =>
           PhiL a b (Real.exp (-ε)) ℓ 0 (overwrite (arcsInto (networkNk k a b c d) .cherry) top t) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hN := isPhylogenetic_networkNk (k := k) hd hX
   have hinj := validInj_injNk (k := k) (a := a) (b := b) (c := c) (d := d)
   have hD := downClosed_stgT (k := k) (a := a) (b := b) (c := c) (d := d)
@@ -1115,7 +1115,7 @@ include hd hX in
 theorem divAt_succ {n : ℕ} (hn : n + 1 < 2 ^ k) (hN' : n + 1 ≤ N')
     (hw : ∏ u ∈ stg k N', vertexWeight (networkNk k a b c d) (metricNk k ε M) 0 (injNk k a b c d) u bot top ≠ 0)
     (h : DivAt a b n top) : DivAt a b (n + 1) top := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have h₃ : n + 1 < 2 ^ (k + 1) := by
     have := two_pow_succ_eq k
     omega

@@ -77,7 +77,7 @@ theorem nmscCF_eq_sum_injDist (hN : N.IsPhylogenetic) (hθ : N.IsNormalized θ) 
       ∑ H, if traceForest s.taxa G = H then (if ∃ B ∈ s.val, B ∈ H then injDist N θ ρ (taxaInj N Q) G else 0) else 0 := by
     intro G
     rw [sum_ite_eq]
-    simp only [mem_univ, ↓reduceIte, displays_unroot_iff]
+    simp only [mem_univ, ↓reduceIte, NMSC.displays_unroot_iff]
   simp only [h]
   rw [sum_comm]
   refine sum_congr rfl fun H _ => ?_
@@ -113,7 +113,7 @@ omit [Fintype V] [Fintype E] in
 /-- A gene tree displays the image of a quartet tree exactly when it displays it. -/
 theorem displays_unroot_embedFamily (s : QuartetTree (Q : Set X)) (G : Finset (Finset (Q : Set X))) :
     Displays (unroot (embedFamily (taxonEmb Q) G)) (s.map Subtype.val_injective) ↔ Displays (unroot G) s := by
-  rw [displays_unroot_iff, displays_unroot_iff, QuartetTree.map_val, QuartetTree.map_taxa]
+  rw [NMSC.displays_unroot_iff, NMSC.displays_unroot_iff, QuartetTree.map_val, QuartetTree.map_taxa]
   have hmap : ∀ A : Finset (Q : Set X), A.map (taxonEmb Q) = A.image Subtype.val := fun A => Finset.map_eq_image _ _
   have hinter : ∀ A B : Finset (Q : Set X), A.image Subtype.val ∩ B.image Subtype.val = (A ∩ B).image Subtype.val := fun A B =>
     (Finset.image_inter _ _ Subtype.val_injective).symm

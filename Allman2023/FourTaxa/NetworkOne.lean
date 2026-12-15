@@ -351,7 +351,7 @@ variable (hd : ({a, b, c, d} : Finset X).card = 4) (hX : Fintype.card X = 4) {θ
 include hd hX in
 theorem isTreeArc_one {e : Edge 1} (he : ∀ m, e ≠ .tree m) : (networkNk 1 a b c d).IsTreeArc e := by
   have hP := isPhylogenetic_networkNk (k := 1) (a := a) (b := b) (c := c) (d := d) hd hX
-  have h1 := hP.nonroot_indegree _ (NMSC.target_ne_root hP e)
+  have h1 := hP.nonroot_indegree _ (hP.target_ne_root e)
   have h2 : ¬ (networkNk 1 a b c d).IsHybridArc e := fun h => by
     obtain ⟨m, rfl⟩ := (isHybridArc_iff hd hX e).1 h
     exact he m rfl
@@ -408,7 +408,7 @@ def firstOne (θ : MetricData (Edge 1)) : ℝ :=
 include hd hX hθ in
 /-- **The first entry of `CF_abcd` on `𝒩(1)⁺`, for all parameters.** The lineages of `a`, `b` coalesce on the stem, or reach the hybrid node. Then both take one hybrid arc, with probability `γ²` or `(1 - γ)²`, where they coalesce, or reach the path together, and then three lineages meet: `1 / 3`. Or they take different arcs, with probability `2 γ (1 - γ)`, and the lower one must not coalesce with `c` along the arc of the path, and then three lineages meet. Expanded, with `γ² + (1 - γ)² + 2 γ (1 - γ) = 1`, this is equation (9) of Baños (2019). -/
 theorem nmscCF_one : nmscCF (networkNk 1 a b c d) θ 0 (quartetTree a b c d hd) = firstOne θ := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hN := isPhylogenetic_networkNk (k := 1) (a := a) (b := b) (c := c) (d := d) hd hX
   have hw := hθ.isWeakMetric
   have hρ : (0 : ℝ) ≤ 0 ∧ (0 : ℝ) ≤ 1 := ⟨le_rfl, zero_le_one⟩

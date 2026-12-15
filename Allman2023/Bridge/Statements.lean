@@ -158,9 +158,9 @@ theorem theorem2 [DecidableEq X] (N : Network V E X) (hN : N.IsBinaryNetwork) {a
       obtain ⟨hab, hac, had, hae, hbc, hbd, hbe, hcd, hce, hde⟩ := Finset.ne_of_card_eq_five h5
       simp only [mem_insert, mem_singleton] at ht
       rcases ht with rfl | rfl | rfl
-      · exact TreeMetric.card_four_of_ne hab hac hae hbc hbe hce
-      · exact TreeMetric.card_four_of_ne hab had hae hbd hbe hde
-      · exact TreeMetric.card_four_of_ne hac had hae hcd hce hde
+      · exact Finset.card_four_of_ne hab hac hae hbc hbe hce
+      · exact Finset.card_four_of_ne hab had hae hbd hbe hde
+      · exact Finset.card_four_of_ne hac had hae hcd hce hde
     refine Or.inr ⟨ht4, (Bridges.isBlobQuartetOnInduced_self_iff hN' ht4).mpr ?_⟩
     exact (forall_not_inducedCutSplit_iff N t).mp hB
 

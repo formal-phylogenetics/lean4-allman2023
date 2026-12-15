@@ -30,11 +30,11 @@ The statements of record are the theorems of the Challenge, [`palomar/Allman2023
 | Paper | Lean | Statement |
 | --- | --- | --- |
 | Theorem 1 | [`Allman2023Challenge.theorem1`](palomar/Allman2023/Challenge.lean#L574) | on four taxa, for generic parameters, the reduced unrooted tree of blobs has the topology `ab\|cd` exactly when `CF_abcd` is strictly `(ab\|cd)`-cut, and is unresolved exactly when `CF_abcd` is non-cut |
-| Corollary 1 | [`Allman2023Challenge.corollary1`](palomar/Allman2023/Challenge.lean#L586) | on any number of taxa, for generic parameters, [`readTopology`](Allman2023/Networks/Concordance.lean#L295), a function of `CF_abcd` alone, reads the topology of the reduced unrooted tree of blobs of each induced 4-taxon network |
+| Corollary 1 | [`Allman2023Challenge.corollary1`](palomar/Allman2023/Challenge.lean#L586) | on any number of taxa, for generic parameters, [`readTopology`](Allman2023/Networks/Concordance.lean#L296), a function of `CF_abcd` alone, reads the topology of the reduced unrooted tree of blobs of each induced 4-taxon network |
 | Proposition 1 | [`Allman2023Challenge.proposition1`](palomar/Allman2023/Challenge.lean#L595) | for all parameters, the concordance factor of a 4-taxon network whose reduced tree of blobs is `ab\|cd` is a triple `(p, q, q)` with `0 < p, q < 1` and `p + 2q = 1` |
 | Proposition 1, converse | [`Allman2023Challenge.proposition1_converse`](palomar/Allman2023/Challenge.lean#L605) | every such triple arises on such a network |
 | Theorem 2 | [`Allman2023Challenge.theorem2`](palomar/Allman2023/Challenge.lean#L617) | the B-quartet Inference Rule: if `{a, b, c, d}` and `{b, c, d, e}` are B-quartets, and one of `{a, b, c, e}`, `{a, b, d, e}`, `{a, c, d, e}` is, on its induced network, a T-quartet with `a, e` separated or a B-quartet, then all three are B-quartets |
-| Theorem 3 | [`Allman2023Challenge.theorem3`](palomar/Allman2023/Challenge.lean#L629) | for generic parameters, the sets that `CF`-detectability and the Inference Rule give from the concordance factors, [`CFInferred`](Allman2023/Networks/Concordance.lean#L321), are exactly the B-quartets |
+| Theorem 3 | [`Allman2023Challenge.theorem3`](palomar/Allman2023/Challenge.lean#L629) | for generic parameters, the sets that `CF`-detectability and the Inference Rule give from the concordance factors, [`CFInferred`](Allman2023/Networks/Concordance.lean#L322), are exactly the B-quartets |
 | Theorem 4 | [`Allman2023Challenge.theorem4`](palomar/Allman2023/Challenge.lean#L639) | one function `F`, chosen before the network, recovers the reduced unrooted tree of blobs from the distribution of gene quartet topologies, for generic parameters on every binary network |
 
 ### Also proved in the library
@@ -55,9 +55,9 @@ The statements of record are the theorems of the Challenge, [`palomar/Allman2023
 
 | Source | Lean | Statement |
 | --- | --- | --- |
-| Semple, Steel 2005; Rhodes 2020, in the proof of Theorem 4 | [`External.SempleSteel2005.mem_of_forall_displays`](Allman2023/External/SempleSteel2005/Quartets.lean#L27) | an unrooted tree that displays every quartet tree across a split with two taxa on each side has that split; proved in lean4-phylogenetics, [`Phylogenetics.mem_of_forall_displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Splits.lean#L638) |
+| Semple, Steel 2005; Rhodes 2020, in the proof of Theorem 4 | [`External.SempleSteel2005.mem_of_forall_displays`](Allman2023/External/SempleSteel2005/Quartets.lean#L27) | an unrooted tree that displays every quartet tree across a split with two taxa on each side has that split; proved in lean4-phylogenetics, [`Phylogenetics.mem_of_forall_displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Splits.lean#L975) |
 | Rhodes 2020, Theorem 2, in step 4 of the outline | [`External.Rhodes2020.theorem2`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/4ed2bb0f7085acbf1326f43e2a5c582ba4566125/PhyloNetwork/External/Rhodes2020/Theorem2.lean#L777) | the quartet intertaxon distance is a tree metric on the tree; proved in lean4-phylo-network |
-| Semple, Steel 2003, Theorem 3.1.4 (not cited by the paper) | [`Phylogenetics.SplitsEquivalence.xTree_unique`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/SplitsEquivalence.lean#L604) | a tree is determined by its splits, up to isomorphism, for [`Allman2023.theorem4_iso`](Allman2023/MainResult/Theorem4.lean#L134); proved in lean4-phylogenetics |
+| Semple, Steel 2003, Theorem 3.1.4 (not cited by the paper) | [`Phylogenetics.SplitsEquivalence.xTree_unique`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/SplitsEquivalence.lean#L604) | a tree is determined by its splits, up to isomorphism, for [`Allman2023.theorem4_iso`](Allman2023/MainResult/Theorem4.lean#L134); proved in lean4-phylogenetics |
 
 ## What the audit found
 

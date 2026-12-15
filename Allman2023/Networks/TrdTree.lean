@@ -438,7 +438,7 @@ theorem hasStar_or_hasQuartet [Finite W] [Fintype X] [DecidableEq X] (hT : T.gra
     T.HasStarTopology a b c d ∨ T.HasQuartetTopology a b c d ∨ T.HasQuartetTopology a c b d ∨
       T.HasQuartetTopology a d b c := by
   let _ : Fintype W := Fintype.ofFinite W
-  have hne := ne_of_card_four h
+  have hne := Finset.ne_of_card_four h
   obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := hne
   have huniv : ∀ x : X, x = a ∨ x = b ∨ x = c ∨ x = d := by
     intro x

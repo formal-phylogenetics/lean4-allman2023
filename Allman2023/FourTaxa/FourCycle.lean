@@ -85,7 +85,7 @@ variable [Fintype X] [DecidableEq X] (h : ({a, b, c, d} : Finset X).card = 4) (h
 include h hcard in
 /-- It is a phylogenetic network. -/
 theorem isPhylogenetic_network : (network a b c d).IsPhylogenetic := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hall := Fintype.eq_or_eq_or_eq_or_eq_of_card_eq_four hcard h
   refine isPhylogenetic_of_rank (fun | .root => 0 | .top => 1 | .left => 2 | .right => 2 | .hybrid => 3 | .taxon _ => 4) (fun e => by cases e <;> simp)
     (fun e => by cases e <;> simp [network]) (fun v hv => ?_) (fun x y hxy => Vertex.taxon.inj hxy) (fun x => ?_) (fun x e => ?_) (fun v hv => ?_)
@@ -414,7 +414,7 @@ theorem nmscCF_network (hθ : (𝐍).IsMetric θ) (r : QuartetTree X) :
     nmscCF 𝐍 θ 0 r =
       θ.inheritance .leftHybrid * (Real.exp (-θ.length .topLeft) * (1 / 3) + (1 - Real.exp (-θ.length .topLeft)) * (if ({a, c} : Finset X) ∈ r.val then 1 else 0)) +
         θ.inheritance .rightHybrid * (Real.exp (-θ.length .topRight) * (1 / 3) + (1 - Real.exp (-θ.length .topRight)) * (if ({a, b} : Finset X) ∈ r.val then 1 else 0)) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hall := Fintype.eq_or_eq_or_eq_or_eq_of_card_eq_four hcard h
   have hP := isPhylogenetic_network h hcard
   have htax : r.taxa = univ := eq_univ_of_card _ (r.card_taxa.trans hcard.symm)
@@ -561,7 +561,7 @@ omit [Fintype X] in
 include h in
 /-- **It is level-1, with a 4-cycle**: the edges that are not cut edges are those of the cycle. -/
 theorem isBridge_network_iff (e : Edge) : (network a b c d).graph.underlying.IsBridge e ↔ e ∉ cycleEdges := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hstep : ∀ {f g : Edge}, f ≠ g → (network a b c d).graph.Walks {g}ᶜ ((network a b c d).graph.source f) ((network a b c d).graph.target f) := fun hfg =>
     Relation.ReflTransGen.single ⟨_, hfg, Or.inl ⟨rfl, rfl⟩⟩
   have hsym := fun {u v : Vertex X} {F : Set Edge} (hw : (network a b c d).graph.Walks F u v) => (network a b c d).graph.walks_symm hw
@@ -715,7 +715,7 @@ tree of blobs is unresolved, and by `isBridge_network_iff` it is a network with 
 theorem exists_cfTriple_eq (hcard : Fintype.card X = 4) {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) {p q r : ℝ} (hp : 0 < p) (hq : 0 < q) (hr : 0 < r) (hsum : p + q + r = 1)
     (hnc : IsNonCutCF (p, q, r)) :
     ∃ (a' b' c' d' : X) (_ : ({a', b', c', d'} : Finset X).card = 4) (θ : MetricData Edge), (network a' b' c' d').IsMetric θ ∧ cfTriple (network a' b' c' d') θ a b c d h = (p, q, r) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hpq : p ≠ q := fun he => hnc (Or.inl he)
   have hpr : p ≠ r := fun he => hnc (Or.inr (Or.inl he))
   have hqr : q ≠ r := fun he => hnc (Or.inr (Or.inr he))
@@ -782,7 +782,7 @@ theorem exists_cfTriple_eq (hcard : Fintype.card X = 4) {a b c d : X} (h : ({a, 
 its reduced tree of blobs is unresolved. So `IsNonCutCF` holds only for generic parameters in Theorem 1 (b), and all parameters is false. -/
 theorem exists_isCutCF (hcard : Fintype.card X = 4) {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) :
     (Trd (isBinaryNetwork_network h hcard) (Fintype.nontrivial_of_card_eq_four hcard)).HasStarTopology a b c d ∧ ∃ θ, (network a b c d).IsMetric θ ∧ IsCutCF (cfTriple (network a b c d) θ a b c d h) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have mem₁ : ({a, b} : Finset X) ∈ (quartetTree a b c d h).val := by simp [quartetTree_val]
   have mem₂ : ({a, c} : Finset X) ∈ (quartetTree a c b d (card_acbd h)).val := by simp [quartetTree_val]
   have nac₁ : ({a, c} : Finset X) ∉ (quartetTree a b c d h).val := by
@@ -824,7 +824,7 @@ theorem isTrivialBlob_root_taxon (hcard : Fintype.card X = 4) {a b c d : X} (h :
     IsTrivialBlob (network a b c d).graph (blobOf (network a b c d).graph .root) ∧ IsTrivialBlob (network a b c d).graph (blobOf (network a b c d).graph (.taxon d)) := by
   have hP := isPhylogenetic_network h hcard
   have hbr : ∀ e, e ∉ cycleEdges → (network a b c d).graph.underlying.IsBridge e := fun e he => (isBridge_network_iff h e).mpr he
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   constructor
   · refine ⟨.root, Set.eq_singleton_iff_unique_mem.mpr ⟨rfl, fun w hw => ?_⟩⟩
     have hw' : (network a b c d).graph.Walks {e | ¬ (network a b c d).graph.underlying.IsBridge e} .root w := (network a b c d).graph.blobSetoid.symm (Quotient.exact hw)

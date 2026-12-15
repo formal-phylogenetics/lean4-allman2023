@@ -77,9 +77,9 @@ theorem card_of_bInferred {B₀ : Set (Finset X)} {τ : Set (QuartetTree X)}
     obtain ⟨hab, hac, had, hae, hbc, hbd, hbe, hcd, hce, hde⟩ := Finset.ne_of_card_eq_five h5
     simp only [Finset.mem_insert, Finset.mem_singleton] at hq
     rcases hq with rfl | rfl | rfl
-    · exact TreeMetric.card_four_of_ne hab hac hae hbc hbe hce
-    · exact TreeMetric.card_four_of_ne hab had hae hbd hbe hde
-    · exact TreeMetric.card_four_of_ne hac had hae hcd hce hde
+    · exact Finset.card_four_of_ne hab hac hae hbc hbe hce
+    · exact Finset.card_four_of_ne hab had hae hbd hbe hde
+    · exact Finset.card_four_of_ne hac had hae hcd hce hde
   induction h with
   | base q hq => exact hB₀ q hq
   | ruleB a b c d e t q h5 _ _ _ _ hq _ _ _ => exact key h5 hq

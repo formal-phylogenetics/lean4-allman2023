@@ -2,6 +2,7 @@ module
 
 public import Allman2023.Networks.InducedNetwork
 public import Allman2023.Basic.Data.Finset.Card
+public import Phylogenetics.ForMathlib.Data.Finset.Card
 
 /-!
 # Allman, Baños, Mitchell, Rhodes 2023: Definitions 7 to 13

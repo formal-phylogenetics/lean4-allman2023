@@ -1040,7 +1040,7 @@ theorem exists_isContractible_of_not_top {b : (semidirected hN hX).graph.BlobVer
       exact hemp ⟨v, hv, hvt⟩
     have hout : N.graph.outdegree t ≤ 1 := by
       refine (Set.ncard_le_one (Set.toFinite _)).mpr fun a ha c hc' => ?_
-      have hne' : ∀ e, N.graph.source e = t → N.graph.target e ∉ U := fun e he hte => source_ne_target hP e (he.trans (hall _ hte).symm)
+      have hne' : ∀ e, N.graph.source e = t → N.graph.target e ∉ U := fun e he hte => hP.source_ne_target e (he.trans (hall _ hte).symm)
       exact (hexit a (ha ▸ ht) (hne' a ha)).trans (hexit c (hc' ▸ ht) (hne' c hc')).symm
     have h0 : N.graph.outdegree t ≠ 0 := fun h => by
       obtain ⟨x, hx⟩ := (hP.leaves t).mp h

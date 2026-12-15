@@ -381,7 +381,7 @@ theorem not_onInduced_of_cut (hN : IsBinaryNetwork (finNetwork src tgt r ℓ)) {
   have hP := hN.isPhylogenetic
   rintro hB
   obtain ⟨v, hv, hd⟩ := (Bridges.isBlobQuartetOnInduced_iff hN _ hY (Finset.coe_subset.mpr hQ) h).mp hB
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hmem : ∀ x ∈ ({a, b, c, d} : Finset (Fin k)), (finNetwork src tgt r ℓ).leaf x ∈ (finNetwork src tgt r ℓ).ancestralVertices (Y : Set (Fin k)) := fun x hx =>
     (finNetwork src tgt r ℓ).leaf_mem_ancestralVertices (Finset.mem_coe.mpr (hQ hx))
   refine Determines.no_split (T := (S : Set (Fin n))) (e := e) hd hab hcd (fun s hs => walks_ancestral hP hv (hmem s hs)) (fun f hf hcr => ((hc.crosses hne) f hf).mp hcr) ?_ ?_ ?_ ?_

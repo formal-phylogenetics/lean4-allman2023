@@ -193,10 +193,10 @@ theorem fig9L_rule_data {w x y z : Fin 7} (hwx : w < x) (hxy : x < y) (hyz : y <
   have hwz := hwy.trans hyz
   have hxz := hxy.trans hyz
   have h5 : ({w, 6, x, y, z} : Finset (Fin 7)).card = 5 := by
-    rw [Finset.card_insert_of_notMem (by simp [hw6, hwx.ne, hwy.ne, hwz.ne]), TreeMetric.card_four_of_ne hx6.symm hy6.symm hz6.symm hxy.ne hxz.ne hyz.ne]
-  have h₁ := TreeMetric.card_four_of_ne hw6 hwx.ne hwy.ne hx6.symm hy6.symm hxy.ne
-  have h₂ := TreeMetric.card_four_of_ne hx6.symm hy6.symm hz6.symm hxy.ne hxz.ne hyz.ne
-  have h₃ := TreeMetric.card_four_of_ne hwx.ne hwy.ne hwz.ne hxy.ne hxz.ne hyz.ne
+    rw [Finset.card_insert_of_notMem (by simp [hw6, hwx.ne, hwy.ne, hwz.ne]), Finset.card_four_of_ne hx6.symm hy6.symm hz6.symm hxy.ne hxz.ne hyz.ne]
+  have h₁ := Finset.card_four_of_ne hw6 hwx.ne hwy.ne hx6.symm hy6.symm hxy.ne
+  have h₂ := Finset.card_four_of_ne hx6.symm hy6.symm hz6.symm hxy.ne hxz.ne hyz.ne
+  have h₃ := Finset.card_four_of_ne hwx.ne hwy.ne hwz.ne hxy.ne hxz.ne hyz.ne
   exact ⟨h5, ⟨w, 6, x, y, h₁, rfl, fig9L_star h₁ (by simp)⟩, ⟨6, x, y, z, h₂, rfl, fig9L_star h₂ (by simp)⟩,
     w, x, y, z, h₃, rfl, fig9L_tree hwx hxy hyz hz h₃, separated_quartetTree h₃⟩
 
@@ -226,7 +226,7 @@ theorem fig9L_single_rule {Q : Finset (Fin 7)} (hQ : Q.card = 4) :
         simp only [Finset.mem_insert, Finset.mem_singleton] at hx
         rcases hx with rfl | rfl | rfl | rfl <;> exact hmem _
       · rw [hQ]
-        exact (TreeMetric.card_four_of_ne (hlt (by decide)).ne (hlt (by decide)).ne (hlt (by decide)).ne (hlt (by decide)).ne (hlt (by decide)).ne (hlt (by decide)).ne).ge
+        exact (Finset.card_four_of_ne (hlt (by decide)).ne (hlt (by decide)).ne (hlt (by decide)).ne (hlt (by decide)).ne (hlt (by decide)).ne (hlt (by decide)).ne).ge
     obtain ⟨h5, h₁, h₂, hsep⟩ := fig9L_rule_data (w := f 0) (x := f 1) (y := f 2) (z := f 3) (hlt (by decide)) (hlt (by decide)) (hlt (by decide)) hz
     refine ⟨f 0, 6, f 1, f 2, f 3, {f 0, f 1, f 2, f 3}, h5, h₁, h₂, by simp, hsep, ?_⟩
     rw [hQe]

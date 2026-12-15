@@ -180,7 +180,7 @@ theorem phiS_step {n : ℕ} (hn : n + 1 < 2 ^ k) (h₃ : n + 1 < 2 ^ (k + 1)) (b
       vertexKernel (networkNk k a b c d) (metricNk k ε M) 0 (heapNode (n + 1) (by omega) h₃)
         (arriving (networkNk k a b c d) (injNk k a b c d) top (heapNode (n + 1) (by omega) h₃)) fun t =>
           PhiS a b k ε M (n + 1) (overwrite (arcsInto (networkNk k a b c d) (heapNode (n + 1) (by omega) h₃)) top t) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hN := isPhylogenetic_networkNk (k := k) hd hX
   have hθ : (networkNk k a b c d).IsWeakMetric (metricNk k ε M) := (isMetric_metricNk hd hX hε hM).isWeakMetric
   have hρ : (0 : ℝ) ≤ 0 ∧ (0 : ℝ) ≤ 1 := ⟨le_rfl, zero_le_one⟩
@@ -377,7 +377,7 @@ theorem phiS_cherry (bot top : Edge k → Finset (Finset X))
       vertexKernel (networkNk k a b c d) (metricNk k ε M) 0 .cherry
         (arriving (networkNk k a b c d) (injNk k a b c d) top .cherry) fun t =>
           PhiS a b k ε M 0 (overwrite (arcsInto (networkNk k a b c d) .cherry) top t) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hN := isPhylogenetic_networkNk (k := k) hd hX
   have hinj := validInj_injNk (k := k) (a := a) (b := b) (c := c) (d := d)
   have hD := downClosed_stgT (k := k) (a := a) (b := b) (c := c) (d := d)
@@ -646,7 +646,7 @@ include hd
 
 omit [Fintype X] in
 theorem relabel_swap_bc : relabelQuartet (Equiv.swap b c) (quartetTree a b c d hd) = quartetTree a c b d (card_acbd hd) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   apply Subtype.ext
   change relabelFamily (Equiv.swap b c) {{a, b}, {c, d}} = {{a, c}, {b, d}}
   have h1 : ({a, b} : Finset X).map (Equiv.swap b c).toEmbedding = {a, c} := by
@@ -658,7 +658,7 @@ theorem relabel_swap_bc : relabelQuartet (Equiv.swap b c) (quartetTree a b c d h
 
 omit [Fintype X] in
 theorem relabel_swap_ac : relabelQuartet (Equiv.swap a c) (quartetTree a b c d hd) = quartetTree a d b c (card_adbc hd) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   apply Subtype.ext
   change relabelFamily (Equiv.swap a c) {{a, b}, {c, d}} = {{a, d}, {b, c}}
   have h1 : ({a, b} : Finset X).map (Equiv.swap a c).toEmbedding = {b, c} := by
@@ -676,7 +676,7 @@ include hX
 
 /-- **Three lineages on an arc give each of the three trees with probability `1 / 3`**: by their symmetry, and since the entries sum to one on a species tree. -/
 theorem threeVal_eq {T : ℝ} (hT : 0 < T) : threeVal a b c d T (quartetTree a b c d hd) = 1 / 3 := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   set F3 : Finset (Finset X) := {{a}, {b}, {c}} with hF3
   have hset1 : relabelFamily (Equiv.swap b c) F3 = F3 := by
     rw [hF3]
@@ -766,7 +766,7 @@ omit hX in
 /-- Lineages of `a`, `b` coalesced on the arc, with `c` on it: the gene tree has the cherry. -/
 theorem value_coal (T : ℝ) :
     ∑ H, kingmanTransition T ({{c}} ∪ insert {a, b} {{a}, {b}} : Finset (Finset X)) H * absVal (quartetTree a b c d hd) (H ∪ {{d}}) = 1 := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   refine sum_kingman_absVal_of_mem T ?_ ?_ (B := {a, b}) (by simp [quartetTree]) (by simp)
   · refine IsGoodForest.union ?_ (isGoodForest_coal hab) ?_
     · simpa using isGoodForest_singletons ({c} : Finset X)
@@ -776,7 +776,7 @@ theorem value_coal (T : ℝ) :
 /-- **On a species tree `(((c, x), y), d)`, the entry of `ab|cd`** is `exp (-L₁) / 3`. -/
 theorem nmscCF_species_first {x y : X} (hxy : (x = a ∧ y = b) ∨ (x = b ∧ y = a)) (hd' : ({c, x, y, d} : Finset X).card = 4) {L₁ L₂ : ℝ} (h₁ : 0 < L₁) (h₂ : 0 < L₂) :
     nmscCF (networkNk 0 c x y d) (treeMetric L₁ L₂) 0 (quartetTree a b c d hd) = Real.exp (-L₁) / 3 := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hcx : c ≠ x := by
     rcases hxy with ⟨rfl, -⟩ | ⟨rfl, -⟩
     · exact hac.symm
@@ -890,7 +890,7 @@ theorem indicator_not_divAt (hk : 1 ≤ k) {bot top : Edge k → Finset (Finset 
     (hw : ∏ u ∈ stg k (2 ^ k - 1), vertexWeight (networkNk k a b c d) (metricNk k ε M) 0 (injNk k a b c d) u bot top ≠ 0) :
     (if ¬ DivAt a b (2 ^ k - 1) top then (1 : ℝ) else 0) =
       ∑ t ∈ range (2 ^ k), ((if AtLeaf {{a}, {b}} t top then 1 else 0) + (if AtLeaf (insert {a, b} {{a}, {b}}) t top then 1 else 0)) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hN := isPhylogenetic_networkNk (k := k) hd hX
   have hinj := validInj_injNk (k := k) (a := a) (b := b) (c := c) (d := d)
   have hF := frontier_of_prod_ne_zero hN hinj (downClosed_stg _) hw
@@ -1059,7 +1059,7 @@ theorem stageMass_eq_fullMass {φ : (Edge k → Finset (Finset X)) → ℝ} (hφ
 theorem sum_fullMass_sameLeaf (hk : 1 ≤ k) :
     ∑ t ∈ range (2 ^ k), fullMass (networkNk k a b c d) (metricNk k ε M) 0 (injNk k a b c d) (fun top => if AtLeaf {{a}, {b}} t top then 1 else 0) =
       Real.exp (-ε) * ((Real.exp (-ε) / 4) ^ k * ∑ t ∈ range (2 ^ k), Real.exp (-((t : ℝ) * M))) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hN := isPhylogenetic_networkNk (k := k) hd hX
   have hinj := validInj_injNk (k := k) (a := a) (b := b) (c := c) (d := d)
   have h2 : 2 ≤ 2 ^ k := by
@@ -1137,7 +1137,7 @@ theorem sum_fullMass_sameLeaf (hk : 1 ≤ k) :
 theorem eventMass_not_divAt (hk : 1 ≤ k) :
     eventMass k a b c d ε M (fun top => ¬ DivAt a b (2 ^ k - 1) top) (quartetTree a b c d hd) =
       1 - alpha k ε - 2 / 3 * (Real.exp (-ε) * ((Real.exp (-ε) / 4) ^ k * ∑ t ∈ range (2 ^ k), Real.exp (-((t : ℝ) * M)))) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hN := isPhylogenetic_networkNk (k := k) hd hX
   have hθ : (networkNk k a b c d).IsWeakMetric (metricNk k ε M) := (isMetric_metricNk hd hX hε hM).isWeakMetric
   have h2 : 2 ≤ 2 ^ k := by
@@ -1401,7 +1401,7 @@ include hd hX
 /-- **The first entry on the species tree `(((a, b), c), d)`**: `1 - (2/3) exp (-L₁)`, the formula of Allman et al. (2011). -/
 theorem nmscCF_tree_first {L₁ L₂ : ℝ} (h₁ : 0 < L₁) (h₂ : 0 < L₂) :
     nmscCF (networkNk 0 a b c d) (treeMetric L₁ L₂) 0 (quartetTree a b c d hd) = 1 - 2 / 3 * Real.exp (-L₁) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hw : ∑ H, kingmanTransition L₂ (insert {a, b} {{a}, {b}} ∪ {{c}} : Finset (Finset X)) H * absVal (quartetTree a b c d hd) (H ∪ {{d}}) = 1 := by
     refine sum_kingman_absVal_of_mem L₂ ?_ ?_ (B := {a, b}) (by simp [quartetTree]) (by simp)
     · refine IsGoodForest.union (isGoodForest_coal hab) ?_ ?_

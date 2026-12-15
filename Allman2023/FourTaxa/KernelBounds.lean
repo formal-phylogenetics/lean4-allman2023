@@ -753,7 +753,7 @@ theorem stageMass_top (hN : N.IsPhylogenetic) (inj : V → Finset (Finset X)) (�
     stageMass N θ ρ inj (univ.erase N.root) φ =
       ((Fintype.card (Finset (Finset X)) : ℝ) ^ Fintype.card E) ^ 2 * fullMass N θ ρ inj φ := by
   have hall : (univ.filter fun f => N.graph.target f ∈ univ.erase N.root) = univ :=
-    filter_true_of_mem fun f _ => mem_erase.2 ⟨target_ne_root hN f, mem_univ _⟩
+    filter_true_of_mem fun f _ => mem_erase.2 ⟨hN.target_ne_root f, mem_univ _⟩
   unfold stageMass
   rw [hall, card_univ]
   rfl

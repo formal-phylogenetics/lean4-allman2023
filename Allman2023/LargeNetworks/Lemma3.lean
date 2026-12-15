@@ -41,7 +41,7 @@ theorem lemma3 (hN : IsBinaryNetwork N) {a b c d α : X} (h : ({a, b, c, d} : Fi
   have hP := hN.isPhylogenetic
   have : Finite X := hP.finite_taxa
   let _ : Fintype X := Fintype.ofFinite X
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   -- the cut edge of `𝒩′`, in the language of domination
   obtain ⟨e', T, hT, hP₁, hP₂⟩ := hcut
   have hαmem : ∀ x, x ≠ α → x ∈ ({α}ᶜ : Set X) := fun x hx => hx
@@ -89,7 +89,7 @@ theorem lemma3 (hN : IsBinaryNetwork N) {a b c d α : X} (h : ({a, b, c, d} : Fi
   have hres := Allman2023.lemma3_resolves hP (Y := Finset.univ) h (Finset.mem_univ a) (Finset.mem_univ b) (Finset.mem_univ c)
     (Finset.mem_univ d) (Finset.mem_univ α) hαa hαb hαc hαd hcutold hor hB'
   have h4' : ({a, b, c, α} : Finset X).card = 4 :=
-    TreeMetric.card_four_of_ne hab hac hαa.symm hbc hαb.symm hαc.symm
+    Finset.card_four_of_ne hab hac hαa.symm hbc hαb.symm hαc.symm
   have hsub : (Finset.univ.erase d : Finset X) = ({d}ᶜ : Set X).toFinset := by
     ext x
     simp

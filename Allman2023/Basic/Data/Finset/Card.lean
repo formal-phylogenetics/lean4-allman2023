@@ -9,9 +9,9 @@ public import Mathlib.Tactic.Linarith
 /-!
 # Finite sets of a given small cardinality
 
-Facts about sets of two, four and five elements, written with explicit elements: the elements of a
-set of five are distinct, a set of four has four names, and four elements of a type of four are all
-of them.
+Facts about sets of two and four elements, written with explicit elements: a set of four has two
+distinct elements and four names, a third element of a set of two is the other, and a type of four
+elements has two distinct ones.
 -/
 
 @[expose] public section
@@ -23,25 +23,6 @@ variable {α : Type*}
 namespace Finset
 
 variable [DecidableEq α]
-
-/-- The five elements of a set of five are pairwise distinct. -/
-theorem ne_of_card_eq_five {a b c d e : α} (h : ({a, b, c, d, e} : Finset α).card = 5) :
-    a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ a ≠ e ∧ b ≠ c ∧ b ≠ d ∧ b ≠ e ∧ c ≠ d ∧ c ≠ e ∧ d ≠ e := by
-  have key : ∀ u v w z t : α, ({u, v, w, z, t} : Finset α).card = 5 → u ≠ v := by
-    rintro u v w z t h rfl
-    have : ({u, u, w, z, t} : Finset α).card ≤ 4 := by
-      rw [Finset.insert_idem]; exact Finset.card_le_four
-    omega
-  refine ⟨key _ _ _ _ _ h, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · apply key a c b d e; rw [← h]; congr 1; grind
-  · apply key a d b c e; rw [← h]; congr 1; grind
-  · apply key a e b c d; rw [← h]; congr 1; grind
-  · apply key b c a d e; rw [← h]; congr 1; grind
-  · apply key b d a c e; rw [← h]; congr 1; grind
-  · apply key b e a c d; rw [← h]; congr 1; grind
-  · apply key c d a b e; rw [← h]; congr 1; grind
-  · apply key c e a b d; rw [← h]; congr 1; grind
-  · apply key d e a b c; rw [← h]; congr 1; grind
 
 omit [DecidableEq α] in
 /-- A set of four elements has two distinct ones. -/
@@ -76,25 +57,5 @@ variable [Fintype α]
 /-- A type of four elements has two distinct ones. -/
 theorem nontrivial_of_card_eq_four (h : Fintype.card α = 4) : Nontrivial α :=
   Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-
-variable [DecidableEq α]
-
-/-- Four distinct elements of a type of four are all of them. -/
-theorem eq_or_eq_or_eq_or_eq_of_card_eq_four (hcard : Fintype.card α = 4) {a b c d : α}
-    (h : ({a, b, c, d} : Finset α).card = 4) (x : α) : x = a ∨ x = b ∨ x = c ∨ x = d := by
-  have hu : ({a, b, c, d} : Finset α) = Finset.univ := Finset.eq_univ_of_card _ (h.trans hcard.symm)
-  have := Finset.mem_univ x
-  rw [← hu] at this
-  simpa using this
-
-/-- A type of four elements has four distinct ones. -/
-theorem exists_card_eq_four (hcard : Fintype.card α = 4) :
-    ∃ a b c d : α, ({a, b, c, d} : Finset α).card = 4 := by
-  have hu : (Finset.univ : Finset α).card = 4 := by rw [Finset.card_univ, hcard]
-  obtain ⟨a, ha⟩ := Finset.card_pos.mp (show 0 < (Finset.univ : Finset α).card by omega)
-  obtain ⟨b, c, d, -, -, -, he⟩ := Finset.card_eq_three.mp
-    (by rw [Finset.card_erase_of_mem ha, hu] : ((Finset.univ : Finset α).erase a).card = 3)
-  refine ⟨a, b, c, d, ?_⟩
-  rw [← he, Finset.insert_erase ha, hu]
 
 end Fintype

@@ -2,6 +2,7 @@ module
 
 public import Allman2023.Networks.Bridges
 public import Allman2023.Basic.Data.Finset.Card
+public import Phylogenetics.ForMathlib.Data.Finset.Card
 
 /-!
 # Allman, Baños, Mitchell, Rhodes 2023: the blobs of `𝒩⁻` on four taxa

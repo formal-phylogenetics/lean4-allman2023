@@ -133,7 +133,7 @@ include hd
 /-- The lineage of `d` is alone on its arc. -/
 theorem top_rootTaxon {n : ℕ} {bot top : Edge k → Finset (Finset X)}
     (hF : Frontier (networkNk k a b c d) (injNk k a b c d) (stg k n) bot top) : top .rootTaxon = {{d}} := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hfr : tgtRk (Edge.rootTaxon : Edge k) ≤ n + 1 := by simp [tgtRk]
   refine eq_singleton_of_lineages (hF.good_top _ (by rw [mem_stg, rk_target]; exact hfr)).1 ?_
   ext x
@@ -154,7 +154,7 @@ theorem top_rootTaxon {n : ℕ} {bot top : Edge k → Finset (Finset X)}
 /-- The lineage of `c` is alone on its arc, below the path. -/
 theorem top_bottomTaxon {n : ℕ} (hn : n < 2 ^ k) {bot top : Edge k → Finset (Finset X)}
     (hF : Frontier (networkNk k a b c d) (injNk k a b c d) (stg k n) bot top) : top .bottomTaxon = {{c}} := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hfr : tgtRk (Edge.bottomTaxon : Edge k) ≤ n + 1 := by simp [tgtRk]
   have h2k := two_pow_succ_eq k
   refine eq_singleton_of_lineages (hF.good_top _ (by rw [mem_stg, rk_target]; exact hfr)).1 ?_
@@ -189,7 +189,7 @@ theorem top_bottomTaxon {n : ℕ} (hn : n < 2 ^ k) {bot top : Edge k → Finset 
 theorem exists_out_c {n : ℕ} (hn₁ : 2 ^ k ≤ n + 1) (h₃ : n + 1 < 2 ^ (k + 1)) {bot top : Edge k → Finset (Finset X)}
     (hF : Frontier (networkNk k a b c d) (injNk k a b c d) (stg k n) bot top) :
     ∃ g : Edge k, (networkNk k a b c d).graph.source g = heapNode (n + 1) (by omega) h₃ ∧ c ∈ lineages (top g) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   obtain ⟨f, hf, hx⟩ := exists_fr hF c
   have hr := reaches_of_mem hF hf.1 hx
   have hlow : IsLow a b ((networkNk k a b c d).graph.target f) → False := fun hl => by
@@ -259,7 +259,7 @@ theorem nmscCF_treeMetric {L₁ L₂ : ℝ} (h₁ : 0 < L₁) (h₂ : 0 < L₂) 
     nmscCF (networkNk 0 a b c d) (treeMetric L₁ L₂) 0 r =
       ∑ G, kingmanTransition L₁ ({{a}, {b}} : Finset (Finset X)) G *
         ∑ H, kingmanTransition L₂ (G ∪ {{c}}) H * absVal r (H ∪ {{d}}) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hd
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hd
   have hN := isPhylogenetic_networkNk (k := 0) hd hX
   have hmetric := isMetric_treeMetric (a := a) (b := b) (c := c) (d := d) hd hX h₁ h₂
   have hθ := hmetric.isWeakMetric
