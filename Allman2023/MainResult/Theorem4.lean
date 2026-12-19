@@ -66,8 +66,8 @@ theorem displayedFromCF_eq {V E : Type*} [Fintype V] [Fintype E] {N : RootedNetw
     have hq := (isStrictlyCutAt_iff_inducedHasQuartetTopology hN h₁ h).mp hs
     have hc := (Bridges.inducedHasQuartetTopology_iff hN h).mp hq
     rw [Bridges.splits_Trd hN hX] at hd
-    have hc' := inducedCutSplit_of_displays hP hd
-    have hEq := inducedCutSplit_unique hP hc hc' (htaxa.trans (mem_treesOn.1 hs').symm)
+    have hc' := RootedNetwork.inducedCutSplit_of_displays_treeOfBlobs hP hd
+    have hEq := PhyloNetwork.inducedCutSplit_unique hP hc hc' (htaxa.trans (mem_treesOn.1 hs').symm)
     change Displays (Trd hN hX).splits _
     rw [hEq, Bridges.splits_Trd hN hX]
     exact hd

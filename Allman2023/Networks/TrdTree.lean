@@ -150,7 +150,7 @@ def edgesAt (G : DirectedMultigraph W F) (v : W) : Set F := {e | G.source e = v 
 /-- In a tree, the degree of a node is the number of edges at it. -/
 theorem nodeDegree_eq_ncard_edgesAt [Finite F] (hG : G.IsTree) (v : W) : nodeDegree G v = (edgesAt G v).ncard := by
   have hdisj : Disjoint {g | G.target g = v} {g | G.source g = v} :=
-    Set.disjoint_left.mpr fun g h₁ h₂ => source_ne_target hG g (Eq.trans h₂ (Eq.symm h₁))
+    Set.disjoint_left.mpr fun g h₁ h₂ => hG.source_ne_target g (Eq.trans h₂ (Eq.symm h₁))
   have hun : edgesAt G v = {g | G.target g = v} ∪ {g | G.source g = v} := by
     ext g
     simp only [edgesAt, Set.mem_ofPred_eq, Set.mem_union]
@@ -174,8 +174,8 @@ theorem Ends.other_unique (hG : G.IsTree) {e : F} {v x x' : W} (h : Ends G e v x
   · exact h₁
   · exfalso
     rcases h with ⟨h₂, h₃⟩ | ⟨h₂, h₃⟩
-    · exact source_ne_target hG e (h₂.trans (h₁.trans h₃.symm))
-    · exact source_ne_target hG e (h₂.trans (h₁.symm.trans h₃.symm))
+    · exact hG.source_ne_target e (h₂.trans (h₁.trans h₃.symm))
+    · exact hG.source_ne_target e (h₂.trans (h₁.symm.trans h₃.symm))
 
 /-- In a tree, the sides of two edges at a node, away from the node, are disjoint. -/
 theorem sideAt_disjoint (hG : G.IsTree) {e e' : F} {v x x' : W} (he : Ends G e v x) (he' : Ends G e' v x') (hne : e ≠ e') :

@@ -147,10 +147,8 @@ theorem isPendantIn_leaf (hN : N.IsPhylogenetic) (x : X) (F : Set E) :
   exact ⟨g, hloop, fun f _ h => hg f h⟩
 
 /-- A taxon reaches only itself. -/
-theorem eq_of_leaf_reaches (hN : N.IsPhylogenetic) {x : X} {v : V} (h : N.graph.Reaches (N.leaf x) v) :
-    v = N.leaf x := by
-  have : Finite E := hN.finite_arcs
-  exact N.graph.eq_of_reaches_of_outdegree_eq_zero h ((hN.leaves _).mpr ⟨x, rfl⟩)
+@[deprecated (since := "2026-12-14")]
+alias eq_of_leaf_reaches := RootedNetwork.eq_of_leaf_reaches
 
 /-! ### Blobs of induced subgraphs determined by taxa -/
 
@@ -928,7 +926,7 @@ theorem determines_off (hN : N.IsPhylogenetic) (D : CutEdgeData N Y α a b c d e
     have hveq := (isPendantIn_leaf hN α _).eq_of_sameBlobIn h
     obtain ⟨s, -, hsα, -, hr⟩ := D.near_reaches hN hv'K
     rw [hveq] at hr
-    exact hsα (hN.leaf_injective (eq_of_leaf_reaches hN hr))
+    exact hsα (hN.leaf_injective (RootedNetwork.eq_of_leaf_reaches hN hr))
   obtain ⟨eα, heα⟩ := (exists_leadsTo hvα).resolve_left hαb'
   -- the cut edge leading to `α` is in `A`
   have heαA : eα ∈ arcsOnly N Y α := by
@@ -1051,7 +1049,7 @@ definitions exported under their former namespace, so that dot notation on their
 lemmas of the new namespace. -/
 
 @[deprecated (since := "2026-11-24")]
-alias AllmanEtAl2023.eq_of_leaf_reaches := Allman2023.eq_of_leaf_reaches
+alias AllmanEtAl2023.eq_of_leaf_reaches := RootedNetwork.eq_of_leaf_reaches
 
 @[deprecated (since := "2026-11-24")]
 alias AllmanEtAl2023.exists_determines_three := Allman2023.exists_determines_three

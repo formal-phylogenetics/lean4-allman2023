@@ -92,76 +92,21 @@ theorem IsStrictlyCutAtFirst.isStrictlyCutCF {t : ℝ × ℝ × ℝ} (h : IsStri
 omit [Fintype X] in
 /-- `ab|cd` is not `ac|bd`. -/
 theorem quartetTree_ne_acbd {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) :
-    quartetTree a b c d h ≠ quartetTree a c b d (card_acbd h) := fun heq => by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
-  have hv : ({{a, b}, {c, d}} : Finset (Finset X)) = {{a, c}, {b, d}} := congrArg Subtype.val heq
-  have hm : ({a, b} : Finset X) ∈ ({{a, c}, {b, d}} : Finset (Finset X)) := hv ▸ by simp
-  simp only [mem_insert, mem_singleton, Finset.ext_iff] at hm
-  rcases hm with hm | hm
-  · have := (hm b).mp (by simp)
-    rcases this with h' | h'
-    · exact hab h'.symm
-    · exact hbc h'
-  · have := (hm a).mp (by simp)
-    rcases this with h' | h'
-    · exact hab h'
-    · exact had h'
+    quartetTree a b c d h ≠ quartetTree a c b d (card_acbd h) :=
+  (quartetTree_three_ne h (card_acbd h) (card_adbc h)).1
 
 omit [Fintype X] in
 /-- `ab|cd` is not `ad|bc`. -/
 theorem quartetTree_ne_adbc {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) :
-    quartetTree a b c d h ≠ quartetTree a d b c (card_adbc h) := fun heq => by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
-  have hv : ({{a, b}, {c, d}} : Finset (Finset X)) = {{a, d}, {b, c}} := congrArg Subtype.val heq
-  have hm : ({a, b} : Finset X) ∈ ({{a, d}, {b, c}} : Finset (Finset X)) := hv ▸ by simp
-  simp only [mem_insert, mem_singleton, Finset.ext_iff] at hm
-  rcases hm with hm | hm
-  · have := (hm b).mp (by simp)
-    rcases this with h' | h'
-    · exact hab h'.symm
-    · exact hbd h'
-  · have := (hm a).mp (by simp)
-    rcases this with h' | h'
-    · exact hab h'
-    · exact hac h'
+    quartetTree a b c d h ≠ quartetTree a d b c (card_adbc h) :=
+  (quartetTree_three_ne h (card_acbd h) (card_adbc h)).2.1
 
 omit [Fintype V] [Fintype E] in
 /-- The trees on `{a, b, c, d}`. -/
 theorem treesOn_eq {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) :
     treesOn ({a, b, c, d} : Finset X) =
-      {quartetTree a b c d h, quartetTree a c b d (card_acbd h), quartetTree a d b c (card_adbc h)} := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
-  have hsub : ({quartetTree a b c d h, quartetTree a c b d (card_acbd h), quartetTree a d b c (card_adbc h)} :
-      Finset (QuartetTree X)) ⊆ treesOn {a, b, c, d} := by
-    intro r hr
-    simp only [mem_insert, mem_singleton] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact mem_treesOn.2 (quartetTree_taxa _ _ _ _ _)
-    · refine mem_treesOn.2 ((quartetTree_taxa _ _ _ _ _).trans ?_)
-      ext x
-      simp only [mem_insert, mem_singleton]
-      tauto
-    · refine mem_treesOn.2 ((quartetTree_taxa _ _ _ _ _).trans ?_)
-      ext x
-      simp only [mem_insert, mem_singleton]
-      tauto
-  have hne := quartetTree_ne_acbd h
-  have hne' := quartetTree_ne_adbc h
-  have hne'' : quartetTree a c b d (card_acbd h) ≠ quartetTree a d b c (card_adbc h) := fun heq => by
-    have hv : ({{a, c}, {b, d}} : Finset (Finset X)) = {{a, d}, {b, c}} := congrArg Subtype.val heq
-    have hm : ({a, c} : Finset X) ∈ ({{a, d}, {b, c}} : Finset (Finset X)) := hv ▸ by simp
-    simp only [mem_insert, mem_singleton, Finset.ext_iff] at hm
-    rcases hm with hm | hm
-    · have := (hm c).mp (by simp)
-      rcases this with h' | h'
-      · exact hac h'.symm
-      · exact hcd h'
-    · have := (hm a).mp (by simp)
-      rcases this with h' | h'
-      · exact hab h'
-      · exact hac h'
-  refine (Finset.eq_of_subset_of_card_le hsub ?_).symm
-  rw [card_treesOn h, Finset.card_eq_three.mpr ⟨_, _, _, hne, hne', hne'', rfl⟩]
+      {quartetTree a b c d h, quartetTree a c b d (card_acbd h), quartetTree a d b c (card_adbc h)} :=
+  treesOn_eq_three h (card_acbd h) (card_adbc h)
 
 /-- **Definition 15 on a triple is that on a function of quartet trees**: strictly `(ab|cd)`-cut. -/
 theorem isStrictlyCutAtFirst_iff (p : QuartetTree X → ℝ) {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4) :

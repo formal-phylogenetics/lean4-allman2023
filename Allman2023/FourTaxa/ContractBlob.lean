@@ -820,11 +820,10 @@ def topNode : SemidirectedVertex hN.isPhylogenetic hX := ⟨(lsaPlus hN hX).grap
 variable {hN hX}
 
 theorem semi_source_of_eq (f : SemidirectedArc hN.isPhylogenetic hN.isBinary hX) (h : N.graph.source f.1.1 = lsaNode hN hX) : (semidirected hN hX).graph.source f = topNode hN hX :=
-  dite_eq_left (Subtype.ext h : (lsaPlus hN hX).graph.source f.1 = (lsaPlus hN hX).root)
+  semidirected_source_of_eq hN.isPhylogenetic hN.isBinary hX f h
 
-theorem semi_source_val_of_ne (f : SemidirectedArc hN.isPhylogenetic hN.isBinary hX) (h : N.graph.source f.1.1 ≠ lsaNode hN hX) : ((semidirected hN hX).graph.source f).1.1 = N.graph.source f.1.1 := by
-  have h' : ¬ (lsaPlus hN hX).graph.source f.1 = (lsaPlus hN hX).root := fun h' => h (congrArg Subtype.val h')
-  exact congrArg (fun z : SemidirectedVertex hN.isPhylogenetic hX => z.1.1) (dite_eq_right h' : (semidirected hN hX).graph.source f = ⟨(lsaPlus hN hX).graph.source f.1, h'⟩)
+theorem semi_source_val_of_ne (f : SemidirectedArc hN.isPhylogenetic hN.isBinary hX) (h : N.graph.source f.1.1 ≠ lsaNode hN hX) : ((semidirected hN hX).graph.source f).1.1 = N.graph.source f.1.1 :=
+  semidirected_source_val_of_ne hN.isPhylogenetic hN.isBinary hX f h
 
 theorem blobOf_target_eq_iff {b : (semidirected hN hX).graph.BlobVertex} (f : SemidirectedArc hN.isPhylogenetic hN.isBinary hX) :
     blobOf (semidirected hN hX).graph ((semidirected hN hX).graph.target f) = b ↔ N.graph.target f.1.1 ∈ blobSet hN hX b := by
@@ -854,7 +853,7 @@ theorem exists_semiArc {e : E} (hs : N.graph.Reaches (lsaNode hN hX) (N.graph.so
   ⟨⟨⟨e, hs, mem_ancestralVertices_univ hN.isPhylogenetic _⟩, fun h => hne (congrArg Subtype.val h)⟩, rfl⟩
 
 theorem source_rootTreeArc' : N.graph.source (rootTreeArc hN.isPhylogenetic hN.isBinary hX).1 = lsaNode hN hX :=
-  congrArg Subtype.val (rootTreeArc_spec hN.isPhylogenetic hN.isBinary hX).1
+  source_rootTreeArc hN.isPhylogenetic hN.isBinary hX
 
 theorem leaf_notMem_blobSet {b : (semidirected hN hX).graph.BlobVertex} (h2 : cutDegree (semidirected hN hX).graph b = 2) (x : X) : N.leaf x ∉ blobSet hN hX b := by
   have : Finite E := hN.finite_arcs

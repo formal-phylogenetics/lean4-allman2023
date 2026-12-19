@@ -960,10 +960,10 @@ theorem first_of_isTreeNetwork (hN : IsBinaryNetwork N) (ht : IsTreeNetwork N) (
   by_cases hfz : N.IsBelow f' z
   · by_cases hfw : N.IsBelow f' w
     · refine ⟨θ.length f + θ.length f', add_pos (hlen f) (hlen f'), ?_⟩
-      exact TrivialEdges.nmscCF_of_root hP hθ hs huf (fun g hg => huniq hg) h hx hy hsplit hz hw (TrivialEdges.dominates_of_isBridge hP (hbr f') hfz)
-        (TrivialEdges.dominates_of_isBridge hP (hbr f') hfw) (not_both_below_of_isTreeNetwork hN ht hzw hbe' hfz hfw) hxn hyn
+      exact TrivialEdges.nmscCF_of_root hP hθ hs huf (fun g hg => huniq hg) h hx hy hsplit hz hw (PhyloNetwork.Level1.dominates_of_isBridge hP (hbr f') hfz)
+        (PhyloNetwork.Level1.dominates_of_isBridge hP (hbr f') hfw) (not_both_below_of_isTreeNetwork hN ht hzw hbe' hfz hfw) hxn hyn
     · refine ⟨θ.length f, hlen f, ?_⟩
-      rw [TrivialEdges.nmscCF_of_edge hP hθ hs huf h hx hy hsplit hz hw (TrivialEdges.dominates_of_isBridge hP (hbr f') hfz) hfw (quartetTree_taxa _ _ _ _ _), ite_eq_left hmem]
+      rw [TrivialEdges.nmscCF_of_edge hP hθ hs huf h hx hy hsplit hz hw (PhyloNetwork.Level1.dominates_of_isBridge hP (hbr f') hfz) hfw (quartetTree_taxa _ _ _ _ _), ite_eq_left hmem]
       ring
   · by_cases hfw : N.IsBelow f' w
     · have h' : ({x, y, w, z} : Finset X).card = 4 := by
@@ -978,7 +978,7 @@ theorem first_of_isTreeNetwork (hN : IsBinaryNetwork N) (ht : IsTreeNetwork N) (
         simp only [Finset.mem_insert, Finset.mem_singleton]
         tauto
       refine ⟨θ.length f, hlen f, ?_⟩
-      rw [TrivialEdges.nmscCF_of_edge hP hθ hs huf h' hx hy hsplit hw hz (TrivialEdges.dominates_of_isBridge hP (hbr f') hfw) hfz hr, ite_eq_left hmem]
+      rw [TrivialEdges.nmscCF_of_edge hP hθ hs huf h' hx hy hsplit hw hz (PhyloNetwork.Level1.dominates_of_isBridge hP (hbr f') hfw) hfz hr, ite_eq_left hmem]
       ring
     · obtain ⟨u, hu⟩ := exists_reaches_leaf hP (N.graph.target f')
       rcases hbe' u hu with rfl | rfl

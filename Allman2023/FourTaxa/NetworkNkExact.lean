@@ -541,7 +541,7 @@ omit [Fintype X] in
 /-- The mass of a quartet tree with a cluster of `F` as a cherry is one. -/
 theorem absVal_eq_one_of_mem [Fintype X] {r : QuartetTree X} {F : Finset (Finset X)} (hF : IsGoodForest F) {B : Finset X} (hB : B ∈ r.val) (hBF : B ∈ F) :
     absVal r F = 1 := by
-  unfold absVal
+  unfold absVal NMSC.Chain.rootMass
   rw [← kingmanAbsorption_sum hF.1]
   refine sum_congr rfl fun H _ => ?_
   by_cases hA : kingmanAbsorption F H = 0
@@ -552,7 +552,7 @@ omit [Fintype X] in
 /-- The mass of a quartet tree whose cherries overlap a cluster of `F` is zero. -/
 theorem absVal_eq_zero_of_overlap [Fintype X] {r : QuartetTree X} {F : Finset (Finset X)} (hF : IsGoodForest F) {C : Finset X} (hC : C ∈ F)
     (hr : ∀ B ∈ r.val, ¬ (B ⊆ C ∨ C ⊆ B ∨ Disjoint B C)) : absVal r F = 0 := by
-  unfold absVal
+  unfold absVal NMSC.Chain.rootMass
   refine sum_eq_zero fun H _ => ?_
   by_cases hA : kingmanAbsorption F H = 0
   · simp [hA]

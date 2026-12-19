@@ -100,7 +100,7 @@ theorem inducedHasQuartetTopology_of_displays [Fintype X] (hN : IsBinaryNetwork 
     (h : ({a, b, c, d} : Finset X).card = 4) (hs : Displays (Trd hN hX).splits (quartetTree a b c d h)) :
     InducedHasQuartetTopology hN a b c d h := by
   rw [Bridges.splits_Trd hN hX] at hs
-  exact (Bridges.inducedHasQuartetTopology_iff hN h).mpr (inducedCutSplit_of_displays hN.isPhylogenetic hs)
+  exact (Bridges.inducedHasQuartetTopology_iff hN h).mpr (RootedNetwork.inducedCutSplit_of_displays_treeOfBlobs hN.isPhylogenetic hs)
 
 /-- An induced network of an induced network, as far as resolved quartets go (`a:claim:induced-induced`). The proof of Theorem 3 uses this when it applies the inductive
 hypothesis to a network induced on fewer taxa: it does not say so. -/

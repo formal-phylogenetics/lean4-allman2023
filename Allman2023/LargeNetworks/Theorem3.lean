@@ -388,7 +388,7 @@ theorem isStrictlyCutAtFirst_of_inducedHasQuartetTopology (hN : IsBinaryNetwork 
   · exfalso
     rw [hr] at hT
     have hc' := (Bridges.inducedHasQuartetTopology_iff hN (card_acbd h)).mp hT
-    refine quartetTree_ne_acbd h (inducedCutSplit_unique hP hc hc' ?_)
+    refine quartetTree_ne_acbd h (PhyloNetwork.inducedCutSplit_unique hP hc hc' ?_)
     rw [quartetTree_taxa, quartetTree_taxa]
     ext x
     simp only [Finset.mem_insert, Finset.mem_singleton]
@@ -396,7 +396,7 @@ theorem isStrictlyCutAtFirst_of_inducedHasQuartetTopology (hN : IsBinaryNetwork 
   · exfalso
     rw [hr] at hT
     have hc' := (Bridges.inducedHasQuartetTopology_iff hN (card_adbc h)).mp hT
-    refine quartetTree_ne_adbc h (inducedCutSplit_unique hP hc hc' ?_)
+    refine quartetTree_ne_adbc h (PhyloNetwork.inducedCutSplit_unique hP hc hc' ?_)
     rw [quartetTree_taxa, quartetTree_taxa]
     ext x
     simp only [Finset.mem_insert, Finset.mem_singleton]

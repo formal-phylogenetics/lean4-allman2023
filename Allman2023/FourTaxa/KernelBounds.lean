@@ -3,6 +3,7 @@ module
 public import Phylogenetics.NMSC.Witness
 public import Phylogenetics.Network.CutHierarchy
 public import Phylogenetics.NMSC.InducedSuppress
+public import PhyloNetwork.NMSCChain
 
 /-!
 # Comparisons along the chain of the network multispecies coalescent
@@ -131,19 +132,6 @@ theorem le_vertexKernel (hN : N.IsPhylogenetic) (hθ : N.IsWeakMetric θ) (hρ :
     c * ((Fintype.card (Finset (Finset X)) : ℝ) ^ #(arcsInto N v)ᶜ) ^ 2 ≤ vertexKernel N θ ρ v F ψ := by
   rw [← vertexKernel_const hN hθ.isNormalized hρ.1 hv hF c]
   exact vertexKernel_mono hθ hρ v F h
-
-/-- Two distinct roots `{a}`, `{b}` and the arcs into `v`. -/
-theorem roots_pair {a b : X} (hab : a ≠ b) : roots ({{a}, {b}} : Finset (Finset X)) = {{a}, {b}} := by
-  ext A
-  simp only [mem_roots, mem_insert, mem_singleton]
-  constructor
-  · exact fun h => h.1
-  · refine fun h => ⟨h, fun B hB hAB => ?_⟩
-    rcases h with rfl | rfl <;> rcases hB with rfl | rfl
-    · rfl
-    · exact absurd (singleton_subset_singleton.1 hAB) hab
-    · exact absurd (singleton_subset_singleton.1 hAB) hab.symm
-    · rfl
 
 omit [Fintype X] in
 /-- The forest `{{a}, {b}}` does not have the cluster `{a, b}`. -/
@@ -724,9 +712,10 @@ theorem kernel_two_arcs_eq {v : V} {e₁ e₂ : E} (hne : e₁ ≠ e₂) (h₁ :
 
 /-! ### At the root -/
 
-/-- The probability that a forest arriving at the root gives a gene tree with a cherry of `r`. -/
-def absVal (r : QuartetTree X) (F : Finset (Finset X)) : ℝ :=
-  ∑ H, if ∃ B ∈ r.val, B ∈ H then kingmanAbsorption F H else 0
+/-- The probability that a forest arriving at the root gives a gene tree with a cherry of `r`: the
+`NMSC.Chain.rootMass` of lean4-phylo-network. -/
+abbrev absVal (r : QuartetTree X) (F : Finset (Finset X)) : ℝ :=
+  NMSC.Chain.rootMass r F
 
 variable (N θ ρ) in
 /-- The mean of a function of the forests of all arcs. -/
@@ -761,21 +750,8 @@ theorem stageMass_top (hN : N.IsPhylogenetic) (inj : V → Finset (Finset X)) (�
 /-- The mass of a quartet tree is the mean of `absVal` of the forest at the root. -/
 theorem cherryMass_eq_fullMass (inj : V → Finset (Finset X)) (r : QuartetTree X) :
     cherryMass N θ ρ inj r = fullMass N θ ρ inj fun top => absVal r (arriving N inj top N.root) := by
-  unfold cherryMass injDist fullMass absVal
-  have hH : ∀ H : Finset (Finset X), (if ∃ B ∈ r.val, B ∈ H then
-        ∑ bot : E → Finset (Finset X), ∑ top : E → Finset (Finset X),
-          injWeight N θ ρ inj bot top * kingmanAbsorption (arriving N inj top N.root) H else 0) =
-      ∑ bot : E → Finset (Finset X), ∑ top : E → Finset (Finset X),
-        injWeight N θ ρ inj bot top *
-          if ∃ B ∈ r.val, B ∈ H then kingmanAbsorption (arriving N inj top N.root) H else 0 := by
-    intro H
-    split_ifs <;> simp
-  simp only [hH]
-  rw [sum_comm]
-  refine sum_congr rfl fun bot _ => ?_
-  rw [sum_comm]
-  refine sum_congr rfl fun top _ => ?_
-  rw [mul_sum]
+  rw [NMSC.Chain.cherryMass_eq_sum_rootMass]
+  rfl
 
 /-- The mean is additive. -/
 theorem fullMass_add (inj : V → Finset (Finset X)) (φ φ' : (E → Finset (Finset X)) → ℝ) :
@@ -904,7 +880,7 @@ omit [Fintype V] [Fintype E] in
 /-- `absVal` under a permutation of the lineages. -/
 theorem absVal_relabel (π : Equiv.Perm X) (r : QuartetTree X) (F : Finset (Finset X)) :
     absVal (relabelQuartet π r) (relabelFamily π F) = absVal r F := by
-  unfold absVal
+  unfold absVal NMSC.Chain.rootMass
   rw [← (relabelFamilyEquiv π).sum_comp]
   refine sum_congr rfl fun H _ => ?_
   have hc : (∃ B ∈ (relabelQuartet π r).val, B ∈ relabelFamily π H) ↔ ∃ B ∈ r.val, B ∈ H := by

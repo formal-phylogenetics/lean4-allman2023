@@ -8,6 +8,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Allman2023.Basic.Data.Finset.Card
 public import Phylogenetics.ForMathlib.Data.Finset.Card
+public import PhyloNetwork.Testing.Defs
 
 /-!
 # Allman, Baños, Mitchell, Rhodes 2023: the tree of blobs of a species network
@@ -46,6 +47,11 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 def IsNonCut (p : QuartetTree X → ℝ) (q : Finset X) : Prop :=
   ∀ r ∈ treesOn q, ∀ r' ∈ treesOn q, r ≠ r' → p r ≠ p r'
 
+/-- Non-cut concordance factors are those of lean4-phylo-network's `RootedNetwork.IsNonCut`. -/
+theorem isNonCut_iff {p : QuartetTree X → ℝ} {q : Finset X} :
+    IsNonCut p q ↔ RootedNetwork.IsNonCut p q :=
+  Iff.rfl
+
 /-- **Definition 15** (`a:def:cutCF`), on a function `p` of quartet trees: the concordance factors are *strictly `s`-cut*, at the tree `s`:
 the alternatives of `s` are equal, and differ from `s`. On the triple `CF_abcd` with `s = ab|cd` this is `IsStrictlyCutAtFirst` (`isStrictlyCutAtFirst_iff`). -/
 def IsStrictlyCutAt (p : QuartetTree X → ℝ) (s : QuartetTree X) : Prop :=
@@ -64,31 +70,14 @@ end Patterns
 
 variable {V E X : Type*} [Fintype X] [DecidableEq X] {N : RootedNetwork V E X}
 
-/-- A quartet tree displayed on the tree of blobs is a cut-edge split of its induced network, by
-restriction of cut splits. -/
-theorem inducedCutSplit_of_displays (hN : N.IsPhylogenetic) {s : QuartetTree X}
-    (h : Displays (treeOfBlobs N) s) : InducedCutSplit N s := by
-  obtain ⟨A, hA, hmem⟩ := h
-  obtain ⟨-, -, hcut⟩ := (Finset.mem_filter.mp hA).2
-  refine ⟨A ∩ s.taxa, hmem, ?_⟩
-  obtain ⟨x, hx⟩ := Finset.card_pos.mp (by rw [s.2.2.1 _ hmem]; omega : 0 < (A ∩ s.taxa).card)
-  have hother := QuartetTree.sdiff_mem _ hmem
-  obtain ⟨y, hy⟩ := Finset.card_pos.mp (by rw [s.2.2.1 _ hother]; omega :
-    0 < (s.taxa \ (A ∩ s.taxa)).card)
-  obtain ⟨hyt, hyA⟩ := Finset.mem_sdiff.mp hy
-  have h1 : N.HasCutSplitOn (s.taxa : Set X) (A : Set X) :=
-    hcut.hasCutSplitOn hN ⟨x, by simpa using (Finset.mem_inter.mp hx).2,
-      by simpa using (Finset.mem_inter.mp hx).1⟩
-      ⟨y, by simpa using hyt, fun hyA' => hyA (Finset.mem_inter.mpr ⟨by simpa using hyA', hyt⟩)⟩
-  refine (hasCutSplitOn_congr ?_).mp h1
-  ext z
-  simp only [Set.mem_inter_iff, Finset.mem_coe, Finset.mem_inter]
-  tauto
+/-- A quartet tree displayed on the tree of blobs is a cut-edge split of its induced network. -/
+@[deprecated (since := "2026-12-14")]
+alias inducedCutSplit_of_displays := RootedNetwork.inducedCutSplit_of_displays_treeOfBlobs
 
 /-- A 4-taxon set with no cut-edge split on its induced network is a B-quartet. -/
 theorem isBQuartet_of_not_isTreelike (hN : N.IsPhylogenetic) {t : Finset X}
     (ht : ¬ IsTreelike N t) : IsBQuartet N t :=
-  fun s hs hd => ht ⟨s, hs, inducedCutSplit_of_displays hN hd⟩
+  fun s hs hd => ht ⟨s, hs, inducedCutSplit_of_displays_treeOfBlobs hN hd⟩
 
 /-- The quartet trees displayed on the tree of blobs are the cut-edge splits of the induced networks
 on the 4-taxon sets that are not B-quartets. -/
@@ -96,13 +85,13 @@ theorem displays_treeOfBlobs_iff (hN : N.IsPhylogenetic) (s : QuartetTree X) :
     Displays (treeOfBlobs N) s ↔ InducedCutSplit N s ∧ ¬ IsBQuartet N s.taxa := by
   constructor
   · intro h
-    exact ⟨inducedCutSplit_of_displays hN h,
+    exact ⟨inducedCutSplit_of_displays_treeOfBlobs hN h,
       fun hB => hB s (Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩) h⟩
   · rintro ⟨h, hB⟩
     unfold IsBQuartet at hB
     push Not at hB
     obtain ⟨s', hs', hd⟩ := hB
-    have heq := inducedCutSplit_unique hN (inducedCutSplit_of_displays hN hd) h
+    have heq := PhyloNetwork.inducedCutSplit_unique hN (inducedCutSplit_of_displays_treeOfBlobs hN hd) h
       (Finset.mem_filter.mp hs').2
     exact heq ▸ hd
 
@@ -125,7 +114,7 @@ private theorem not_separating (hN : N.IsPhylogenetic) (hS : IsSplitFamily (tree
       ((TreeMetric.displays_quartetTree_iff hS h).mpr ⟨A, hA, ha, he, hu, hv⟩)
   · have hst : s.taxa = {a, e, u, v} := (Finset.mem_filter.mp hs).2
     have hs₀ := inducedCutSplit_of_hasCutSplit hN hcut h ha he hu hv
-    have heq := inducedCutSplit_unique hN hcs hs₀ (by rw [hst, quartetTree_taxa])
+    have heq := PhyloNetwork.inducedCutSplit_unique hN hcs hs₀ (by rw [hst, quartetTree_taxa])
     subst heq
     exact hsep.2.2 {a, e} (by simp) (by simp)
 
@@ -747,7 +736,7 @@ alias AllmanEtAl2023.closure_sound := Allman2023.closure_sound
 alias AllmanEtAl2023.displays_treeOfBlobs_iff := Allman2023.displays_treeOfBlobs_iff
 
 @[deprecated (since := "2026-11-24")]
-alias AllmanEtAl2023.inducedCutSplit_of_displays := Allman2023.inducedCutSplit_of_displays
+alias AllmanEtAl2023.inducedCutSplit_of_displays := RootedNetwork.inducedCutSplit_of_displays_treeOfBlobs
 
 @[deprecated (since := "2026-11-24")]
 alias AllmanEtAl2023.ne_of_card_five := Finset.ne_of_card_eq_five

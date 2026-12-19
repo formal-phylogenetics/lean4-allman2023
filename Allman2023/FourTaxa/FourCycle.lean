@@ -516,20 +516,12 @@ section Structure
 variable [Fintype X] [DecidableEq X] (h : ({a, b, c, d} : Finset X).card = 4) (hcard : Fintype.card X = 4)
 
 omit [Fintype X] [DecidableEq X] in
-theorem indegree_eq {v : Vertex X} (S : Finset Edge) (hS : ∀ e, (network a b c d).graph.target e = v ↔ e ∈ S) : (network a b c d).graph.indegree v = S.card := by
-  unfold DirectedMultigraph.indegree
-  rw [← Set.ncard_coe_finset S]
-  congr 1
-  ext e
-  exact hS e
+theorem indegree_eq {v : Vertex X} (S : Finset Edge) (hS : ∀ e, (network a b c d).graph.target e = v ↔ e ∈ S) : (network a b c d).graph.indegree v = S.card :=
+  (network a b c d).graph.indegree_eq_card_of_forall_iff S hS
 
 omit [Fintype X] [DecidableEq X] in
-theorem outdegree_eq {v : Vertex X} (S : Finset Edge) (hS : ∀ e, (network a b c d).graph.source e = v ↔ e ∈ S) : (network a b c d).graph.outdegree v = S.card := by
-  unfold DirectedMultigraph.outdegree
-  rw [← Set.ncard_coe_finset S]
-  congr 1
-  ext e
-  exact hS e
+theorem outdegree_eq {v : Vertex X} (S : Finset Edge) (hS : ∀ e, (network a b c d).graph.source e = v ↔ e ∈ S) : (network a b c d).graph.outdegree v = S.card :=
+  (network a b c d).graph.outdegree_eq_card_of_forall_iff S hS
 
 include h hcard in
 /-- It is binary. -/

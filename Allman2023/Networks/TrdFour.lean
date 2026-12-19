@@ -61,8 +61,8 @@ theorem card_arcs_add_one [Fintype W] [Fintype F] [Nonempty W] (hG : G.IsTree) :
     constructor
     · rintro ⟨e, he⟩
       rcases Sym2.eq_iff.mp he with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-      · exact ⟨fun h => source_ne_target hG e (h₁.trans (h.trans h₂.symm)), Or.inl ⟨e, h₁, h₂⟩⟩
-      · exact ⟨fun h => source_ne_target hG e (h₁.trans (h.symm.trans h₂.symm)), Or.inr ⟨e, h₁, h₂⟩⟩
+      · exact ⟨fun h => hG.source_ne_target e (h₁.trans (h.trans h₂.symm)), Or.inl ⟨e, h₁, h₂⟩⟩
+      · exact ⟨fun h => hG.source_ne_target e (h₁.trans (h.symm.trans h₂.symm)), Or.inr ⟨e, h₁, h₂⟩⟩
     · rintro ⟨-, ⟨e, h₁, h₂⟩ | ⟨e, h₁, h₂⟩⟩
       · exact ⟨e, by rw [h₁, h₂]⟩
       · exact ⟨e, by rw [h₁, h₂, Sym2.eq_swap]⟩

@@ -2,6 +2,7 @@ module
 
 public import Allman2023.FourTaxa.FourCycle
 public import Allman2023.Networks.LSABlob
+public import PhyloNetwork.Level1CF
 
 /-!
 # Allman, Baños, Mitchell, Rhodes 2023: edges between trivial blobs
@@ -163,15 +164,6 @@ theorem cherryMass_lift_third (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) (hρ
   · exact absurd rfl hxd
   · exact mem_union_left _ hx'
 
-omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
-/-- A taxon has nothing below it. -/
-theorem eq_of_leaf_reaches (hN : N.IsPhylogenetic) {x : X} {w : V} (h : N.graph.Reaches (N.leaf x) w) : w = N.leaf x := by
-  have : Finite E := hN.finite_arcs
-  have hno : ∀ f, N.graph.source f ≠ N.leaf x := (N.graph.outdegree_eq_zero_iff _).mp ((hN.leaves _).mpr ⟨x, rfl⟩)
-  rcases Relation.ReflTransGen.cases_head h with h' | ⟨c, ⟨f, hf, -⟩, -⟩
-  · exact h'.symm
-  · exact absurd hf (hno f)
-
 omit [Fintype V] [Fintype E] in
 /-- What `cherryMass_step` asks of the taxa `P` below an edge. -/
 theorem no_inj_target (hN : N.IsPhylogenetic) {q : Finset X} {e : E} {a b : X} (hab : a ≠ b) (ha : N.IsBelow e a) (hb : N.IsBelow e b) : taxaInj N q (N.graph.target e) = ∅ := by
@@ -179,7 +171,7 @@ theorem no_inj_target (hN : N.IsPhylogenetic) {q : Finset X} {e : E} {a b : X} (
   rw [image_eq_empty]
   refine filter_false_of_mem fun x _ hx => ?_
   rw [IsBelow, ← hx.2] at ha hb
-  exact hab (hN.leaf_injective ((eq_of_leaf_reaches hN ha).trans (eq_of_leaf_reaches hN hb).symm))
+  exact hab (hN.leaf_injective ((RootedNetwork.eq_of_leaf_reaches hN ha).trans (RootedNetwork.eq_of_leaf_reaches hN hb).symm))
 
 /-- **`CF_{ab|cd} = 1 - (2/3) exp (-ℓ e)`, for an edge `e` with `a, b` in different branches below it, `c` in the other branch at its top, and `d` elsewhere.** In general, for the three trees. -/
 theorem nmscCF_of_edge (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) {e f : E} (hs : N.graph.source f = N.graph.source e) (hu : ∀ g, N.graph.target g = N.graph.target e → g = e) {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4)
@@ -414,20 +406,6 @@ theorem nmscCF_of_root (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) {e₀ e₁ 
 section Blobs
 
 omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
-/-- A cut edge has what's below it dominated. -/
-theorem dominates_of_isBridge (hN : N.IsPhylogenetic) {e : E} {x : X} (hb : N.graph.underlying.IsBridge e) (h : N.IsBelow e x) : N.Dominates e x := by
-  intro hav
-  rw [N.graph.isBridge_iff_not_walks_delete, Set.compl_eq_univ_sdiff] at hb
-  refine hb ?_
-  have h₁ := walks_diff_source hN e (hN.root_reaches _)
-  have h₂ : N.graph.Walks (Set.univ \ {e}) N.root (N.leaf x) := by
-    refine Relation.ReflTransGen.mono ?_ _ _ hav
-    rintro _ _ ⟨f, hf, hs, ht⟩
-    exact ⟨f, ⟨Set.mem_univ f, hf⟩, Or.inl ⟨hs, ht⟩⟩
-  have h₃ := walks_diff_target hN e h
-  exact (N.graph.walks_symm h₁).trans (h₂.trans (N.graph.walks_symm h₃))
-
-omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
 /-- A taxon below a cut edge is not below another edge from the same node. -/
 theorem not_isBelow_of_sibling (hN : N.IsPhylogenetic) {g g' : E} {x : X} (hne : g ≠ g') (hs : N.graph.source g = N.graph.source g') (hb : N.graph.underlying.IsBridge g') (h' : N.IsBelow g' x) : ¬ N.IsBelow g x := by
   intro h
@@ -542,7 +520,7 @@ theorem edge_length_eq (hN : IsBinaryNetwork N) (hX : Nontrivial X) {e : E} (hu 
   have hcd : c ≠ d := fun h' => hdf (h' ▸ hc)
   have h := Finset.card_four_of_ne hab hac had hbc hbd hcd
   refine ⟨a, b, c, d, h, fun θ hθ => neg_log_eq ?_⟩
-  rw [nmscCF_of_edge hP hθ hsf hu' h (dominates_of_isBridge hP hbe hba) (dominates_of_isBridge hP hbe hbb) hsplit hcn hdn (dominates_of_isBridge hP hbf hc) hdf (quartetTree_taxa _ _ _ _ _)]
+  rw [nmscCF_of_edge hP hθ hsf hu' h (PhyloNetwork.Level1.dominates_of_isBridge hP hbe hba) (PhyloNetwork.Level1.dominates_of_isBridge hP hbe hbb) hsplit hcn hdn (PhyloNetwork.Level1.dominates_of_isBridge hP hbf hc) hdf (quartetTree_taxa _ _ _ _ _)]
   simp [quartetTree_val]
 
 /-- **The same, for the two edges from one node, which at the root of `𝒩⊕` become one edge of `𝒩⁻`** (`a:claim:trivial-edges`, Section 5). Only the sum of the two lengths counts. -/
@@ -594,7 +572,7 @@ theorem root_length_eq (hN : IsBinaryNetwork N) {e₀ e₁ : E} (hs : N.graph.so
   have hcd : c ≠ d := fun h' => hdk (h' ▸ hc)
   have h := Finset.card_four_of_ne hab hac had hbc hbd hcd
   refine ⟨a, b, c, d, h, fun θ hθ => ?_⟩
-  rw [nmscCF_of_root hP hθ hs hu₀ hu₁ h (dominates_of_isBridge hP hb₀ hba) (dominates_of_isBridge hP hb₀ hbb) hsplit₀ hcn hdn (dominates_of_isBridge hP hb₁ hbc') (dominates_of_isBridge hP hb₁ hbd') hsplit₁ han hbn]
+  rw [nmscCF_of_root hP hθ hs hu₀ hu₁ h (PhyloNetwork.Level1.dominates_of_isBridge hP hb₀ hba) (PhyloNetwork.Level1.dominates_of_isBridge hP hb₀ hbb) hsplit₀ hcn hdn (PhyloNetwork.Level1.dominates_of_isBridge hP hb₁ hbc') (PhyloNetwork.Level1.dominates_of_isBridge hP hb₁ hbd') hsplit₁ han hbn]
   have : 3 / 2 * (1 - (1 - 2 / 3 * Real.exp (-(θ.length e₀ + θ.length e₁)))) = Real.exp (-(θ.length e₀ + θ.length e₁)) := by ring
   rw [this, Real.log_exp, neg_neg]
 

@@ -443,8 +443,8 @@ theorem isReducedTree_trdFromRooted (hN : IsBinaryNetwork N) (hX : Nontrivial X)
           · exact hat.mp (Or.inr ht)
         · rintro rfl
           rcases hat.mpr rfl with hs | ht
-          · exact Or.inl ⟨hs, fun ht => TreeSuppression.source_ne_target hTree f (Eq.trans hs (Eq.symm ht))⟩
-          · exact Or.inr ⟨ht, fun hs => TreeSuppression.source_ne_target hTree f (Eq.trans hs (Eq.symm ht))⟩
+          · exact Or.inl ⟨hs, fun ht => hTree.source_ne_target f (Eq.trans hs (Eq.symm ht))⟩
+          · exact Or.inr ⟨ht, fun hs => hTree.source_ne_target f (Eq.trans hs (Eq.symm ht))⟩
       have hcut : (reducedRootedTree hN hX).HasCutSplit (∅ : Set X) :=
         ⟨e, {v.1}, hside, Set.eq_empty_of_forall_notMem fun x hx => hnl x hx⟩
       exact Bridges.lsaPlus_not_hasCutSplit_empty hN hX ((blobTree_hasCutSplit_iff hP _).mp hcut)

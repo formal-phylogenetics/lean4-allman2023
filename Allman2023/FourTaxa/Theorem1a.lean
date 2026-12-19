@@ -46,7 +46,7 @@ variable [Fintype X] [DecidableEq X]
 theorem inducedCutSplit_iff_displays (hN : N.IsPhylogenetic) (hcard : Fintype.card X = 4) (s : QuartetTree X) :
     InducedCutSplit N s ↔ Displays (treeOfBlobs N) s := by
   have hst : s.taxa = Finset.univ := Finset.eq_univ_of_card _ (s.card_taxa.trans hcard.symm)
-  refine ⟨fun h => ?_, inducedCutSplit_of_displays hN⟩
+  refine ⟨fun h => ?_, RootedNetwork.inducedCutSplit_of_displays_treeOfBlobs hN⟩
   obtain ⟨B, hB, hc⟩ := h
   rw [hst, Finset.coe_univ, ← hasCutSplit_iff_hasCutSplitOn_univ hN] at hc
   have hB2 := s.card_of_mem hB
@@ -169,16 +169,6 @@ end Cluster
 
 section Edge
 
-/-- A directed path does not leave the side of an arc that points into it. -/
-theorem mem_of_reaches_of_side {V' E' : Type*} {G : DirectedMultigraph V' E'} {S : Set V'} {e : E'} (hS : ∀ f, G.Crosses f S ↔ f = e) (hs : G.source e ∉ S) {v w : V'} (h : G.Reaches v w) (hv : v ∈ S) : w ∈ S := by
-  induction h with
-  | refl => exact hv
-  | tail _ hab ih =>
-    obtain ⟨g, rfl, rfl⟩ := hab
-    by_contra ht
-    have hge := (hS g).mp (Or.inl ⟨ih, ht⟩)
-    exact hs (hge ▸ ih)
-
 /-- A directed path entering the side of an arc passes the arc. -/
 theorem reaches_of_entry {V' E' : Type*} {G : DirectedMultigraph V' E'} {S : Set V'} {e : E'} (hS : ∀ f, G.Crosses f S ↔ f = e) {v w : V'} (h : G.Reaches v w) (hv : v ∉ S) (hw : w ∈ S) :
     G.Reaches v (G.source e) ∧ G.Reaches (G.target e) w := by
@@ -202,7 +192,7 @@ theorem eq_of_target_eq_of_isTree (hR : R.IsPhylogenetic) (hT : R.graph.IsTree) 
   have hs₂ : R.graph.source k₂ ∈ S := by
     by_contra hn
     exact hne ((hS k₂).mp (Or.inr ⟨ht ▸ htS, hn⟩)).symm
-  have hroot : R.root ∉ S := fun h => hsS (mem_of_reaches_of_side hS hsS (hR.root_reaches _) h)
+  have hroot : R.root ∉ S := fun h => hsS (DirectedMultigraph.mem_of_reaches_of_cut hS hsS (hR.root_reaches _) h)
   have h₂ := (reaches_of_entry hS (hR.root_reaches _) hroot hs₂).2
   exact hR.acyclic _ (Relation.TransGen.tail' h₂ ⟨k₂, rfl, ht.symm⟩)
 
@@ -331,7 +321,7 @@ theorem exists_edge_first [Fintype X] [DecidableEq X] {x y z w : X} (h4 : ({x, y
     intro hroot
     obtain ⟨S, hS, -, hsS, hSx⟩ := exists_side_of_isTree hR hT e
     have htg : (reducedRootedTree hN hX).graph.target g₀ ∉ S := fun h => by
-      have := (hSx z).mp (mem_of_reaches_of_side hS hsS ((hbg₀ z).mpr (Or.inr (Or.inr rfl))) h)
+      have := (hSx z).mp (DirectedMultigraph.mem_of_reaches_of_cut hS hsS ((hbg₀ z).mpr (Or.inr (Or.inr rfl))) h)
       rcases (hbe z).mp this with h' | h'
       · exact hxz h'.symm
       · exact hyz h'.symm

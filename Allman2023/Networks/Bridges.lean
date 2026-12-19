@@ -449,8 +449,8 @@ theorem nodeDegree_treeOfBlobs_ne_one (hN : IsBinaryNetwork N) (hX : Nontrivial 
       · exact (hat f).mp (Or.inr ht)
     · rintro rfl
       rcases (hat f).mpr rfl with hs | ht
-      · exact Or.inl ⟨hs, fun ht => TreeSuppression.source_ne_target hTree f (hs.trans (Eq.symm ht))⟩
-      · exact Or.inr ⟨ht, fun hs => TreeSuppression.source_ne_target hTree f (Eq.trans hs (Eq.symm ht))⟩
+      · exact Or.inl ⟨hs, fun ht => hTree.source_ne_target f (hs.trans (Eq.symm ht))⟩
+      · exact Or.inr ⟨ht, fun hs => hTree.source_ne_target f (Eq.trans hs (Eq.symm ht))⟩
   have hcut := ((semidirected hN hX).graph.labelled_cut_iff_quotient (semidirected hN hX).leaf ∅).mpr
     ⟨e, {b}, hside, Set.eq_empty_of_forall_notMem fun x hx => hb x hx⟩
   exact lsaPlus_not_hasCutSplit_empty hN hX

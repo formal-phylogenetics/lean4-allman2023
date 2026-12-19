@@ -89,20 +89,6 @@ theorem suppress_dominates_iff (e : {e // ¬ P.IsChainVertex (P.graph.source e)}
   not_congr (suppress_avoidingReach_iff hP e _ _)
 
 include hP in
-/-- Paths of the suppressed network are paths of the network. -/
-theorem reaches_of_suppress_reaches {u v : {v // ¬ P.IsChainVertex v}} (h : (P.suppress hP).graph.Reaches u v) :
-    P.graph.Reaches u.1 v.1 := by
-  induction h with
-  | refl => exact .refl
-  | @tail a b _ hab ih =>
-    obtain ⟨g, hs, ht⟩ := hab
-    have hs' : P.graph.source g.1 = a.1 := congrArg Subtype.val hs
-    have ht' : chainEnd hP (P.graph.target g.1) = b.1 := congrArg Subtype.val ht
-    refine (ih.tail ⟨g.1, hs', rfl⟩).trans ?_
-    rw [← ht']
-    exact (chainReach_chainEnd hP _).reaches
-
-include hP in
 /-- A path from a node to a node off chains passes through the end of its chain. -/
 theorem chainEnd_reaches {w t : V} (h : P.graph.Reaches w t) (ht : ¬ P.IsChainVertex t) : P.graph.Reaches (chainEnd hP w) t := by
   induction h using Relation.ReflTransGen.head_induction_on with

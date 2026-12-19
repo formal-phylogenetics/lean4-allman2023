@@ -30,11 +30,11 @@ The statements of record are the theorems of the Challenge, [`palomar/Allman2023
 | Paper | Lean | Statement |
 | --- | --- | --- |
 | Theorem 1 | [`Allman2023Challenge.theorem1`](palomar/Allman2023/Challenge.lean#L574) | on four taxa, for generic parameters, the reduced unrooted tree of blobs has the topology `ab\|cd` exactly when `CF_abcd` is strictly `(ab\|cd)`-cut, and is unresolved exactly when `CF_abcd` is non-cut |
-| Corollary 1 | [`Allman2023Challenge.corollary1`](palomar/Allman2023/Challenge.lean#L586) | on any number of taxa, for generic parameters, [`readTopology`](Allman2023/Networks/Concordance.lean#L296), a function of `CF_abcd` alone, reads the topology of the reduced unrooted tree of blobs of each induced 4-taxon network |
+| Corollary 1 | [`Allman2023Challenge.corollary1`](palomar/Allman2023/Challenge.lean#L586) | on any number of taxa, for generic parameters, [`readTopology`](Allman2023/Networks/Concordance.lean#L241), a function of `CF_abcd` alone, reads the topology of the reduced unrooted tree of blobs of each induced 4-taxon network |
 | Proposition 1 | [`Allman2023Challenge.proposition1`](palomar/Allman2023/Challenge.lean#L595) | for all parameters, the concordance factor of a 4-taxon network whose reduced tree of blobs is `ab\|cd` is a triple `(p, q, q)` with `0 < p, q < 1` and `p + 2q = 1` |
 | Proposition 1, converse | [`Allman2023Challenge.proposition1_converse`](palomar/Allman2023/Challenge.lean#L605) | every such triple arises on such a network |
 | Theorem 2 | [`Allman2023Challenge.theorem2`](palomar/Allman2023/Challenge.lean#L617) | the B-quartet Inference Rule: if `{a, b, c, d}` and `{b, c, d, e}` are B-quartets, and one of `{a, b, c, e}`, `{a, b, d, e}`, `{a, c, d, e}` is, on its induced network, a T-quartet with `a, e` separated or a B-quartet, then all three are B-quartets |
-| Theorem 3 | [`Allman2023Challenge.theorem3`](palomar/Allman2023/Challenge.lean#L629) | for generic parameters, the sets that `CF`-detectability and the Inference Rule give from the concordance factors, [`CFInferred`](Allman2023/Networks/Concordance.lean#L322), are exactly the B-quartets |
+| Theorem 3 | [`Allman2023Challenge.theorem3`](palomar/Allman2023/Challenge.lean#L629) | for generic parameters, the sets that `CF`-detectability and the Inference Rule give from the concordance factors, [`CFInferred`](Allman2023/Networks/Concordance.lean#L267), are exactly the B-quartets |
 | Theorem 4 | [`Allman2023Challenge.theorem4`](palomar/Allman2023/Challenge.lean#L639) | one function `F`, chosen before the network, recovers the reduced unrooted tree of blobs from the distribution of gene quartet topologies, for generic parameters on every binary network |
 
 ### Also proved in the library
@@ -43,7 +43,7 @@ The statements of record are the theorems of the Challenge, [`palomar/Allman2023
 | --- | --- | --- |
 | Lemma 1 | [`Allman2023.lemma1`](Allman2023/FourTaxa/Lemma1.lean#L50) | on four taxa, `𝒩⁻` has either one 4-blob, an unresolved tree of blobs and a B-quartet, or two 3-blobs, a resolved tree and a T-quartet; its other blobs without a taxon are 2-blobs |
 | Lemma 2 | [`Allman2023.lemma2`](Allman2023/LargeNetworks/Lemma2.lean#L146) | a set of taxa that determines a blob of a connected subnetwork determines a blob of the network, and the cut edges of that blob leading to the taxa are in the subnetwork |
-| Lemma 2, literally | [`Allman2023.lemma2_needs_connected`](Allman2023/LargeNetworks/Lemma2Counterexample.lean#L163) | without a connected subnetwork, the hypotheses of Lemma 2 hold and no blob of the network is determined (E55) |
+| Lemma 2, literally | [`Allman2023.lemma2_needs_connected`](Allman2023/LargeNetworks/Lemma2Counterexample.lean#L155) | without a connected subnetwork, the hypotheses of Lemma 2 hold and no blob of the network is determined (E55) |
 | Corollary 2 | [`Allman2023.corollary2`](Allman2023/LargeNetworks/Corollary2.lean#L53) | a B-quartet on an induced network is a B-quartet on the network |
 | Lemma 3 | [`Allman2023.lemma3`](Allman2023/LargeNetworks/Lemma3.lean#L35) | if `{a, b, c, d}` is a B-quartet and the network induced on `X ∖ {α}` has a cut edge separating `a, b` from `c, d`, then `{a, b, c, α}` is a B-quartet on the network induced on `X ∖ {d}` |
 | Theorem 4, isomorphic trees | [`Allman2023.theorem4_iso`](Allman2023/MainResult/Theorem4.lean#L134) | two networks with the same distribution of gene quartet topologies, off null sets of parameters, have isomorphic reduced unrooted trees of blobs, as labelled graphs |
@@ -83,8 +83,8 @@ The statements of record are the theorems of the Challenge, [`palomar/Allman2023
 ## Dependencies
 
 - [Mathlib](https://github.com/leanprover-community/mathlib4), at `v4.37.0-rc1`.
-- [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics), the library of the collection, pinned by commit in [`lakefile.toml`](lakefile.toml): networks, blobs and their contraction, the semidirected network, trees and quartets, Kingman's coalescent and the network multispecies coalescent, null sets of parameters and the analytic argument behind generic parameters.
-- [lean4-phylo-network](https://github.com/formal-phylogenetics/lean4-phylo-network), the library of the hub of network estimation, pinned by commit: the theorem of Rhodes 2020, the chain of the coalescent on explicit networks, and independent samples.
+- [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics), the library of the collection, pinned by commit in [`lakefile.toml`](lakefile.toml): networks, paths and cuts in them, blobs and their contraction, the semidirected network, trees and quartets, Kingman's coalescent and the network multispecies coalescent, null sets of parameters and the analytic argument behind generic parameters.
+- [lean4-phylo-network](https://github.com/formal-phylogenetics/lean4-phylo-network), the library of the hub of network estimation, pinned by commit: the theorem of Rhodes 2020, the chain of the coalescent on explicit networks, independent samples, the uniqueness of the cut-edge split of an induced network, the domination of the taxa below a cut edge, and non-cut concordance factors.
 - [lean4-phylo-tree-of-blobs](https://github.com/formal-phylogenetics/lean4-phylo-tree-of-blobs), the library of this paper's hub, pinned by commit: the definitions of the algorithms of the later papers, among them the closure under the B-quartet Inference Rule (`BInferred`), which the outline of Section 5 uses.
 
 ## Palomar

@@ -37,19 +37,11 @@ def M : Set (Fin 6) := {0, 1, 3, 5}
 /-- The four taxa. -/
 def S : Finset (Fin 4) := Finset.univ
 
-theorem indegree_eq (v : Fin 7) : G.indegree v = (Finset.univ.filter fun e => tgt e = v).card := by
-  rw [indegree, Set.ncard_eq_toFinset_card']
-  congr 1
-  ext e
-  simp only [G, Finset.mem_filter, Finset.mem_univ, true_and]
-  exact Set.mem_toFinset
+theorem indegree_eq (v : Fin 7) : G.indegree v = (Finset.univ.filter fun e => tgt e = v).card :=
+  G.indegree_eq_card_filter v
 
-theorem outdegree_eq (v : Fin 7) : G.outdegree v = (Finset.univ.filter fun e => src e = v).card := by
-  rw [outdegree, Set.ncard_eq_toFinset_card']
-  congr 1
-  ext e
-  simp only [G, Finset.mem_filter, Finset.mem_univ, true_and]
-  exact Set.mem_toFinset
+theorem outdegree_eq (v : Fin 7) : G.outdegree v = (Finset.univ.filter fun e => src e = v).card :=
+  G.outdegree_eq_card_filter v
 
 theorem isLabelledNetwork : IsLabelledNetwork G ℓ where
   injective := Fin.castLE_injective _

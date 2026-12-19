@@ -689,6 +689,11 @@ theorem IsCycleThrough.exists_ends {C : Set E} (h : IsCycleThrough G C e) {f : E
 def arcVertices (G : DirectedMultigraph V E) (C : Set E) : Set V :=
   {x | ∃ f ∈ C, G.source f = x ∨ G.target f = x}
 
+/-- `arcVertices` is the root library's `DirectedMultigraph.cycleNodes`. -/
+theorem arcVertices_eq_cycleNodes (G : DirectedMultigraph V E) (C : Set E) :
+    arcVertices G C = G.cycleNodes C :=
+  rfl
+
 /-- Every arc of a cycle has a detour around it. -/
 theorem IsCycleThrough.walks_diff {C : Set E} (h : IsCycleThrough G C e) {g : E} (hg : g ∈ C) :
     G.Walks (C \ {g}) (G.source g) (G.target g) := by

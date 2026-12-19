@@ -4,6 +4,7 @@ public import Phylogenetics.Network.Cuts
 public import Phylogenetics.Network.DeletedArcs
 public import Phylogenetics.Tree.Metric
 public import Phylogenetics.Network.CutHierarchy
+public import PhyloNetwork.InducedSplits
 
 /-!
 # Cut edges of induced subgraphs, by the arcs that are their top
@@ -11,8 +12,9 @@ public import Phylogenetics.Network.CutHierarchy
 Working language for the source's Theorems 2 and 3, in a fixed network. An arc is a *cut on the taxa
 `Y`* (`IsCutOn`) when it dominates every taxon of `Y` below it; the cut-edge splits of the subgraph
 induced on `Y` are exactly the sets of taxa of `Y` below such arcs (`hasCutSplitOn_iff_separates`).
-Arcs dominating a common taxon are ordered (`order_of_isBelow_of_dominates`), which gives the
-uniqueness of a cut-edge split on four taxa (`inducedCutSplit_unique`).
+Two cuts on `Y` do not cross (`not_crossing`), since an arc above a taxon and an arc dominating it
+lie on a common path (`RootedNetwork.IsBelow.reaches_or_reaches`). A set of four taxa has at most
+one cut-edge split on its induced network (`PhyloNetwork.inducedCutSplit_unique`).
 -/
 
 @[expose] public noncomputable section
@@ -25,53 +27,6 @@ open Phylogenetics.DirectedMultigraph
 namespace Allman2023
 
 variable {V E X : Type*} {N : RootedNetwork V E X}
-
-theorem reaches_split (e : E) {u v : V} (h : N.graph.Reaches u v) :
-    N.AvoidingReach e u v ∨
-      (N.graph.Reaches u (N.graph.source e) ∧ N.graph.Reaches (N.graph.target e) v) := by
-  induction h with
-  | refl => exact Or.inl .refl
-  | tail hab hbc ih =>
-    obtain ⟨g, hg1, hg2⟩ := hbc
-    by_cases hge : g = e
-    · subst hge
-      exact Or.inr ⟨hg1 ▸ hab, hg2 ▸ .refl⟩
-    · rcases ih with ih | ⟨h1, h2⟩
-      · exact Or.inl (ih.tail ⟨g, hge, hg1, hg2⟩)
-      · exact Or.inr ⟨h1, h2.tail ⟨g, hg1, hg2⟩⟩
-
-theorem avoiding_split (e f : E) {u v : V} (h : N.AvoidingReach e u v) :
-    N.AvoidingReach f u v ∨
-      (N.AvoidingReach e u (N.graph.source f) ∧ N.AvoidingReach e (N.graph.target f) v) := by
-  induction h with
-  | refl => exact Or.inl .refl
-  | tail hab hbc ih =>
-    obtain ⟨g, hne, hg1, hg2⟩ := hbc
-    by_cases hgf : g = f
-    · subst hgf
-      exact Or.inr ⟨hg1 ▸ hab, hg2 ▸ .refl⟩
-    · rcases ih with ih | ⟨h1, h2⟩
-      · exact Or.inl (ih.tail ⟨g, hgf, hg1, hg2⟩)
-      · exact Or.inr ⟨h1, h2.tail ⟨g, hne, hg1, hg2⟩⟩
-
-theorem avoiding_step {e f : E} (h : f ≠ e) :
-    N.AvoidingReach e (N.graph.source f) (N.graph.target f) :=
-  Relation.ReflTransGen.single ⟨f, h, rfl, rfl⟩
-
-/-- An arc dominating a taxon is comparable with any arc above that taxon. -/
-theorem order_of_isBelow_of_dominates (hN : N.IsPhylogenetic) {e f : E} {x : X}
-    (hb : N.IsBelow e x) (hd : N.Dominates f x) (hne : e ≠ f) :
-    N.graph.Reaches (N.graph.target e) (N.graph.source f) ∨
-      N.graph.Reaches (N.graph.target f) (N.graph.source e) := by
-  rcases reaches_split f (hN.root_reaches (N.graph.source e)) with h1 | ⟨-, h1⟩
-  · rcases reaches_split f hb with h2 | ⟨h2, -⟩
-    · exact absurd ((h1.trans (avoiding_step hne)).trans h2) hd
-    · exact Or.inl h2
-  · exact Or.inr h1
-
-theorem isBelow_of_above {e f : E} {x : X} (h : N.graph.Reaches (N.graph.target f) (N.graph.source e))
-    (hb : N.IsBelow e x) : N.IsBelow f x :=
-  (h.tail ⟨e, rfl, rfl⟩).trans hb
 
 theorem above_antisymm (hN : N.IsPhylogenetic) {e f : E}
     (h : N.graph.Reaches (N.graph.target e) (N.graph.source f))
@@ -91,9 +46,9 @@ theorem not_crossing (hN : N.IsPhylogenetic) {Y : Finset X} {e f : E} (hf : IsCu
     (h3 : N.IsBelow e y) (h4 : ¬ N.IsBelow f y) (h5 : ¬ N.IsBelow e z) (h6 : N.IsBelow f z) :
     False := by
   have hne : e ≠ f := fun h => h4 (h ▸ h3)
-  rcases order_of_isBelow_of_dominates hN h1 (hf x hx h2) hne with h | h
-  · exact h5 (isBelow_of_above h h6)
-  · exact h4 (isBelow_of_above h h3)
+  rcases IsBelow.reaches_or_reaches hN h1 (hf x hx h2) hne with h | h
+  · exact h5 (IsBelow.of_above h h6)
+  · exact h4 (IsBelow.of_above h h3)
 
 variable [DecidableEq X]
 
@@ -128,59 +83,9 @@ theorem hasCutSplitOn_of_isCutOn (hN : N.IsPhylogenetic) {Y : Finset X} {e : E}
 
 variable [Fintype X]
 
-omit [Fintype X] in
 /-- A 4-taxon set has at most one quartet tree that is a cut-edge split of its induced network. -/
-theorem inducedCutSplit_unique (hN : N.IsPhylogenetic) {s s' : QuartetTree X}
-    (hs : InducedCutSplit N s) (hs' : InducedCutSplit N s') (h : s.taxa = s'.taxa) : s = s' := by
-  obtain ⟨B, hB, hcB⟩ := hs
-  obtain ⟨B', hB', hcB'⟩ := hs'
-  rw [← h] at hcB'
-  obtain ⟨e, he, -, hor⟩ := exists_isCutOn_of_hasCutSplitOn hN hcB
-  obtain ⟨f, hf, -, hor'⟩ := exists_isCutOn_of_hasCutSplitOn hN hcB'
-  -- the taxa below `e` and `f` form cherries of `s` and `s'`
-  have hS : ∃ C ∈ s.val, ∀ x ∈ s.taxa, N.IsBelow e x ↔ x ∈ C := by
-    rcases hor with hor | hor
-    · exact ⟨B, hB, fun x hx => by simpa using hor x hx⟩
-    · refine ⟨s.taxa \ B, QuartetTree.sdiff_mem _ hB, fun x hx => ?_⟩
-      simpa [hx] using hor x hx
-  have hS' : ∃ C ∈ s'.val, ∀ x ∈ s.taxa, N.IsBelow f x ↔ x ∈ C := by
-    rcases hor' with hor' | hor'
-    · exact ⟨B', hB', fun x hx => by simpa using hor' x hx⟩
-    · refine ⟨s'.taxa \ B', QuartetTree.sdiff_mem _ hB', fun x hx => ?_⟩
-      rw [← h]
-      simpa [hx] using hor' x hx
-  obtain ⟨C, hC, hCb⟩ := hS
-  obtain ⟨C', hC', hCb'⟩ := hS'
-  have hCs : C ⊆ s.taxa := QuartetTree.subset_taxa _ hC
-  have hCs' : C' ⊆ s.taxa := h ▸ QuartetTree.subset_taxa _ hC'
-  have hc2 : C.card = 2 := s.2.2.1 C hC
-  have hc2' : C'.card = 2 := s'.2.2.1 C' hC'
-  have ht4 : s.taxa.card = 4 := QuartetTree.card_taxa s
-  by_cases hEq : C' = C
-  · exact TreeMetric.eq_of_mem_of_taxa_eq hC (hEq ▸ hC') h
-  by_cases hEq' : C' = s.taxa \ C
-  · exact TreeMetric.eq_of_mem_of_taxa_eq (QuartetTree.sdiff_mem _ hC) (hEq' ▸ hC') h
-  exfalso
-  have hx : ∃ x ∈ C, x ∈ C' := by
-    by_contra hno
-    push Not at hno
-    refine hEq' (Finset.eq_of_subset_of_card_le (fun x hx => ?_) ?_)
-    · exact Finset.mem_sdiff.mpr ⟨hCs' hx, fun hxC => hno x hxC hx⟩
-    · rw [Finset.card_sdiff_of_subset hCs]; omega
-  have hy : ∃ y ∈ C, y ∉ C' := by
-    by_contra hno
-    push Not at hno
-    exact hEq (Finset.eq_of_subset_of_card_le hno (by omega)).symm
-  have hz : ∃ z ∈ C', z ∉ C := by
-    by_contra hno
-    push Not at hno
-    exact hEq (Finset.eq_of_subset_of_card_le hno (by omega))
-  obtain ⟨x, hxC, hxC'⟩ := hx
-  obtain ⟨y, hyC, hyC'⟩ := hy
-  obtain ⟨z, hzC', hzC⟩ := hz
-  exact not_crossing hN hf (hCs hxC) ((hCb x (hCs hxC)).mpr hxC) ((hCb' x (hCs hxC)).mpr hxC')
-    ((hCb y (hCs hyC)).mpr hyC) (fun hb => hyC' ((hCb' y (hCs hyC)).mp hb))
-    (fun hb => hzC ((hCb z (hCs' hzC')).mp hb)) ((hCb' z (hCs' hzC')).mpr hzC')
+@[deprecated (since := "2026-12-14")]
+alias inducedCutSplit_unique := PhyloNetwork.inducedCutSplit_unique
 
 omit [Fintype X] in
 /-- A cut side of the network, restricted to four taxa with two on each side, is a cut-edge split of
@@ -248,4 +153,4 @@ lemmas of the new namespace. -/
 alias AllmanEtAl2023.inducedCutSplit_iff_exists_splitOffAt := Allman2023.inducedCutSplit_iff_exists_splitOffAt
 
 @[deprecated (since := "2026-11-24")]
-alias AllmanEtAl2023.inducedCutSplit_unique := Allman2023.inducedCutSplit_unique
+alias AllmanEtAl2023.inducedCutSplit_unique := PhyloNetwork.inducedCutSplit_unique

@@ -34,6 +34,10 @@ abbrev Enter (G : DirectedMultigraph W F) (a b : W) : Prop := G.AdjOn Set.univ a
 def Ends (G : DirectedMultigraph W F) (e : F) (p q : W) : Prop :=
   (G.source e = p ∧ G.target e = q) ∨ (G.source e = q ∧ G.target e = p)
 
+/-- `Ends` is the root library's `DirectedMultigraph.Joins`. -/
+theorem ends_iff_joins {e : F} {p q : W} : Ends G e p q ↔ G.Joins e p q :=
+  Iff.rfl
+
 theorem Ends.symm {e : F} {p q : W} (h : Ends G e p q) : Ends G e q p := Or.symm h
 
 theorem Ends.adjOn {e : F} {p q : W} (h : Ends G e p q) : G.AdjOn Set.univ p q := ⟨e, Set.mem_univ e, h⟩
@@ -62,10 +66,6 @@ theorem IsSideOf.eq_of_ends {e g : F} {T : Set W} {a b : W} (hT : IsSideOf G e T
   · exact Or.inl ⟨ha, hb⟩
   · exact Or.inr ⟨ha, hb⟩
 
-/-- A tree has no loop. -/
-theorem source_ne_target (hG : G.IsTree) (e : F) : G.source e ≠ G.target e := fun h =>
-  hG.2 e (h ▸ .refl)
-
 /-- The end of `e` on one side of `e`. -/
 theorem Ends.eq_end {e : F} {T : Set W} {x q y z : W} (he : Ends G e x q) (hq : q ∉ T)
     (hy : y ∈ T) (hyz : Ends G e y z) : y = x := by
@@ -80,7 +80,7 @@ theorem exists_other_edge [Finite F] (hG : G.IsTree) {e : F} {x : W} (he : G.sou
     (hd : nodeDegree G x = 2) :
     ∃ f, f ≠ e ∧ (G.source f = x ∨ G.target f = x) ∧ ∀ g, (G.source g = x ∨ G.target g = x) → g = e ∨ g = f := by
   have hdisj : Disjoint {g | G.target g = x} {g | G.source g = x} :=
-    Set.disjoint_left.mpr fun g h₁ h₂ => source_ne_target hG g (Eq.trans h₂ (Eq.symm h₁))
+    Set.disjoint_left.mpr fun g h₁ h₂ => hG.source_ne_target g (Eq.trans h₂ (Eq.symm h₁))
   have hc : ({g | G.target g = x} ∪ {g | G.source g = x}).ncard = 2 := by
     rw [Set.ncard_union_eq hdisj (Set.toFinite _) (Set.toFinite _)]
     exact hd
@@ -104,7 +104,7 @@ theorem exists_next [Finite F] (hG : G.IsTree) {e : F} {T : Set W} {x q : W} (hT
     · exact Or.inl h
     · exact Or.inr h
   obtain ⟨f, hfe, hfx, hall⟩ := exists_other_edge hG hex hd
-  have hne := source_ne_target hG f
+  have hne := hG.source_ne_target f
   obtain ⟨x', hends⟩ : ∃ x', Ends G f x x' := by
     rcases hfx with h | h
     · exact ⟨G.target f, Or.inl ⟨h, rfl⟩⟩
@@ -153,7 +153,7 @@ theorem exists_next [Finite F] (hG : G.IsTree) {e : F} {T : Set W} {x q : W} (hT
     rcases hall g hgx with rfl | rfl
     · rcases Ends.eq_of_eq hg he rfl with h | h
       · exact absurd (h ▸ hbT) hq
-      · exact (source_ne_target hG g (by
+      · exact (hG.source_ne_target g (by
           rcases hg with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
           · exact h₁.trans (h.trans h₂.symm)
           · exact h₁.trans (h.symm.trans h₂.symm))).elim
