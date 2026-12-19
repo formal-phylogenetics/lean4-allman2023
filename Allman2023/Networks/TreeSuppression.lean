@@ -30,17 +30,14 @@ def ChainIn (G : DirectedMultigraph W F) (T : Set W) : W → W → Prop :=
 /-- The step of `ChainLink`. -/
 abbrev Enter (G : DirectedMultigraph W F) (a b : W) : Prop := G.AdjOn Set.univ a b ∧ nodeDegree G b = 2
 
-/-- The edge `e` has the ends `p` and `q`. -/
-def Ends (G : DirectedMultigraph W F) (e : F) (p q : W) : Prop :=
-  (G.source e = p ∧ G.target e = q) ∨ (G.source e = q ∧ G.target e = p)
+/-- The edge `e` has the ends `p` and `q`, in either order: the root library's `DirectedMultigraph.Joins`. -/
+abbrev Ends (G : DirectedMultigraph W F) (e : F) (p q : W) : Prop :=
+  G.Joins e p q
 
-/-- `Ends` is the root library's `DirectedMultigraph.Joins`. -/
-theorem ends_iff_joins {e : F} {p q : W} : Ends G e p q ↔ G.Joins e p q :=
-  Iff.rfl
+theorem Ends.symm {e : F} {p q : W} (h : Ends G e p q) : Ends G e q p := DirectedMultigraph.Joins.symm h
 
-theorem Ends.symm {e : F} {p q : W} (h : Ends G e p q) : Ends G e q p := Or.symm h
-
-theorem Ends.adjOn {e : F} {p q : W} (h : Ends G e p q) : G.AdjOn Set.univ p q := ⟨e, Set.mem_univ e, h⟩
+theorem Ends.adjOn {e : F} {p q : W} (h : Ends G e p q) : G.AdjOn Set.univ p q :=
+  DirectedMultigraph.Joins.adjOn (Set.mem_univ e) h
 
 theorem Ends.eq_of_eq {e : F} {p q p' q' : W} (h : Ends G e p q) (h' : Ends G e p' q') (hp : p = p') : q = q' ∨ (p = q) := by
   rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases h' with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩

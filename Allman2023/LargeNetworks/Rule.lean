@@ -43,14 +43,9 @@ section Patterns
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
 /-- **Definition 15** (`a:def:cutCF`), on a function `p` of quartet trees: the concordance factors on the taxa `q` are
-*non-cut*: the three entries are distinct. -/
-def IsNonCut (p : QuartetTree X → ℝ) (q : Finset X) : Prop :=
-  ∀ r ∈ treesOn q, ∀ r' ∈ treesOn q, r ≠ r' → p r ≠ p r'
-
-/-- Non-cut concordance factors are those of lean4-phylo-network's `RootedNetwork.IsNonCut`. -/
-theorem isNonCut_iff {p : QuartetTree X → ℝ} {q : Finset X} :
-    IsNonCut p q ↔ RootedNetwork.IsNonCut p q :=
-  Iff.rfl
+*non-cut*: the three entries are distinct. It is lean4-phylo-network's `RootedNetwork.IsNonCut`. -/
+abbrev IsNonCut (p : QuartetTree X → ℝ) (q : Finset X) : Prop :=
+  RootedNetwork.IsNonCut p q
 
 /-- **Definition 15** (`a:def:cutCF`), on a function `p` of quartet trees: the concordance factors are *strictly `s`-cut*, at the tree `s`:
 the alternatives of `s` are equal, and differ from `s`. On the triple `CF_abcd` with `s = ab|cd` this is `IsStrictlyCutAtFirst` (`isStrictlyCutAtFirst_iff`). -/

@@ -685,14 +685,9 @@ theorem IsCycleThrough.exists_ends {C : Set E} (h : IsCycleThrough G C e) {f : E
   exact ⟨p, q, hl, not_not.mp hp, G.walks_symm (walks_mono (insideArcs_subset_diff hl hp)
     (walks_insideArcs hO hl hp hs h.joins hnot))⟩
 
-/-- The vertices on the arcs of `C`. -/
-def arcVertices (G : DirectedMultigraph V E) (C : Set E) : Set V :=
-  {x | ∃ f ∈ C, G.source f = x ∨ G.target f = x}
-
-/-- `arcVertices` is the root library's `DirectedMultigraph.cycleNodes`. -/
-theorem arcVertices_eq_cycleNodes (G : DirectedMultigraph V E) (C : Set E) :
-    arcVertices G C = G.cycleNodes C :=
-  rfl
+/-- The vertices on the arcs of `C`: the root library's `DirectedMultigraph.cycleNodes`. -/
+@[deprecated (since := "2026-12-14")]
+alias arcVertices := DirectedMultigraph.cycleNodes
 
 /-- Every arc of a cycle has a detour around it. -/
 theorem IsCycleThrough.walks_diff {C : Set E} (h : IsCycleThrough G C e) {g : E} (hg : g ∈ C) :
@@ -712,7 +707,7 @@ theorem IsCycleThrough.walks_diff {C : Set E} (h : IsCycleThrough G C e) {g : E}
 
 /-- The ends of the arcs of a directed path are joined to its start along it. -/
 theorem IsCycleThrough.walks_of_mem {C : Set E} (h : IsCycleThrough G C e) {x : V}
-    (hx : x ∈ arcVertices G C) : G.Walks C (G.source e) x := by
+    (hx : x ∈ G.cycleNodes C) : G.Walks C (G.source e) x := by
   obtain ⟨f, hf, hfx⟩ := hx
   have hsub : C \ {e} ⊆ C := Set.sdiff_subset
   have hst : G.Walks C (G.source e) (G.target e) := walks_mono hsub h.joins
@@ -743,8 +738,8 @@ theorem walks_diff_of_detour {C : Set E} {g : E} (hd : G.Walks (C \ {g}) (G.sour
 
 /-- A cycle is a connected subgraph with no cut edges. -/
 theorem IsCycleThrough.isBridgelessSubgraph {C : Set E} (h : IsCycleThrough G C e) :
-    G.IsBridgelessSubgraph (arcVertices G C) C := by
-  have hconn : ∀ x ∈ arcVertices G C, ∀ y ∈ arcVertices G C, G.Walks C x y := fun x hx y hy =>
+    G.IsBridgelessSubgraph (G.cycleNodes C) C := by
+  have hconn : ∀ x ∈ G.cycleNodes C, ∀ y ∈ G.cycleNodes C, G.Walks C x y := fun x hx y hy =>
     (G.walks_symm (h.walks_of_mem hx)).trans (h.walks_of_mem hy)
   refine ⟨⟨_, e, h.mem, Or.inl rfl⟩, fun f hf => ⟨⟨f, hf, Or.inl rfl⟩, ⟨f, hf, Or.inr rfl⟩⟩, hconn, ?_⟩
   intro g hg x hx y hy
@@ -861,12 +856,12 @@ theorem exists_last_mem {P : Set E} {S : Set V} (h : G.Walks P p q) (hp : p ∈ 
 
 /-- A walk from `T` to outside it passes through `m`, if the only arcs of the walk crossing `T` are
 at `m`. -/
-theorem mem_arcVertices_of_walks {C : Set E} {m : V} (hw : G.Walks C p q) (hp : p ∈ T) (hq : q ∉ T)
-    (hT : ∀ f ∈ C, G.Crosses f T → G.source f = m ∨ G.target f = m) : m ∈ arcVertices G C := by
+theorem mem_cycleNodes_of_walks {C : Set E} {m : V} (hw : G.Walks C p q) (hp : p ∈ T) (hq : q ∉ T)
+    (hT : ∀ f ∈ C, G.Crosses f T → G.source f = m ∨ G.target f = m) : m ∈ G.cycleNodes C := by
   by_contra hm
   exact hq ((G.mem_iff_mem_of_walks (fun f hf hc => hm ⟨f, hf, hT f hf hc⟩) hw).mp hp)
 
-theorem arcVertices_mono {C C' : Set E} (h : C ⊆ C') : arcVertices G C ⊆ arcVertices G C' := by
+theorem cycleNodes_mono {C C' : Set E} (h : C ⊆ C') : G.cycleNodes C ⊆ G.cycleNodes C' := by
   rintro x ⟨f, hf, hx⟩
   exact ⟨f, h hf, hx⟩
 

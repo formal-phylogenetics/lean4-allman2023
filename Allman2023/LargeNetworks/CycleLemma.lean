@@ -702,7 +702,7 @@ abbrev combined (N : RootedNetwork V E X) (y : V) (P₁ P₂ P₃ Pz R : Set E) 
 `m`. -/
 abbrev side (N : RootedNetwork V E X) (Y : Finset X) (α : X) (e₀ : E) (u y : V) (P₁ R : Set E) (m : V) :
     Set V :=
-  compOff N.graph (arcsOff N Y α) e₀ u ∪ (arcVertices N.graph (segment N y P₁ R m) \ {m})
+  compOff N.graph (arcsOff N Y α) e₀ u ∪ (N.graph.cycleNodes (segment N y P₁ R m) \ {m})
 
 /-- `K_cd` is not on the side of `K_ab`: `P₁` meets `N′` only at `x ∈ K_ab`. -/
 theorem notMem_side (D : CutEdgeData N Y α a b c d e₀ u w)
@@ -789,7 +789,7 @@ two ends of `e₀` crosses from the side of `K_ab` at `m` (`crosses_side`), and 
 theorem exists_cycle (hN : N.IsPhylogenetic) (D : CutEdgeData N Y α a b c d e₀ u w) (hαY : α ∈ Y)
     (hαd : α ≠ d) (hP : Paths N Y α d e₀ u w x y z P₁ P₂ P₃ Pz R) :
     ∃ C m, IsCycleThrough N.graph C e₀ ∧ C ⊆ arcsOff N Y d ∧ (∃ k ∈ C, k ∈ arcsOnly N Y α) ∧
-      u ∈ arcVertices N.graph C ∧ w ∈ arcVertices N.graph C ∧ m ∈ arcVertices N.graph C ∧
+      u ∈ N.graph.cycleNodes C ∧ w ∈ N.graph.cycleNodes C ∧ m ∈ N.graph.cycleNodes C ∧
       N.graph.Walks (arcsOnly N Y α) (N.leaf α) m := by
   have : Finite E := hN.finite_arcs
   obtain ⟨m, hmR, hαm, hmx⟩ := hP.exists_meet
@@ -828,11 +828,11 @@ theorem exists_cycle (hN : N.IsPhylogenetic) (D : CutEdgeData N Y α a b c d e�
     (D.link.symm.crosses D.w_not_mem Relation.ReflTransGen.refl)
   have hkA : k ∈ arcsOnly N Y α :=
     ⟨arcsOff_subset d (hCM hk.1), fun hkN => hk.2 (onlyCrosses_compOff k hkN hkc)⟩
-  have huC : u ∈ arcVertices N.graph C := by
+  have huC : u ∈ N.graph.cycleNodes C := by
     rcases D.link with ⟨h, -⟩ | ⟨-, h⟩
     · exact ⟨e₀, hC.mem, Or.inl h⟩
     · exact ⟨e₀, hC.mem, Or.inr h⟩
-  have hwC : w ∈ arcVertices N.graph C := by
+  have hwC : w ∈ N.graph.cycleNodes C := by
     rcases D.link with ⟨-, h⟩ | ⟨h, -⟩
     · exact ⟨e₀, hC.mem, Or.inr h⟩
     · exact ⟨e₀, hC.mem, Or.inl h⟩
@@ -842,11 +842,11 @@ theorem exists_cycle (hN : N.IsPhylogenetic) (D : CutEdgeData N Y α a b c d e�
     rcases D.link with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact h
     · exact N.graph.walks_symm h
-  have hmC : m ∈ arcVertices N.graph (C \ {e₀}) :=
-    mem_arcVertices_of_walks (T := side N Y α e₀ u y P₁ R m) hCuw (Or.inl Relation.ReflTransGen.refl)
+  have hmC : m ∈ N.graph.cycleNodes (C \ {e₀}) :=
+    mem_cycleNodes_of_walks (T := side N Y α e₀ u y P₁ R m) hCuw (Or.inl Relation.ReflTransGen.refl)
       (notMem_side D hP Relation.ReflTransGen.refl)
       (fun f hf hc => crosses_side D hP (hCsub hf).1 hc)
-  exact ⟨C, m, hC, hCM, ⟨k, hk.1, hkA⟩, huC, hwC, arcVertices_mono Set.sdiff_subset hmC,
+  exact ⟨C, m, hC, hCM, ⟨k, hk.1, hkA⟩, huC, hwC, cycleNodes_mono Set.sdiff_subset hmC,
     walks_mono (fun _ hf => (hP.hP₁.subset hf).1) hαm⟩
 
 end Paths
@@ -894,7 +894,7 @@ theorem determines_off (hN : N.IsPhylogenetic) (D : CutEdgeData N Y α a b c d e
   -- `C` and `ℬ′` meet, so they lie in one blob of `M`
   have hu_blob : SameBlobIn N.graph (arcsOff N Y d) v' u :=
     (hblobQ u hv').mono Set.inter_subset_right
-  have hsame : ∀ x ∈ arcVertices N.graph C, SameBlobIn N.graph (arcsOff N Y d) v' x := by
+  have hsame : ∀ x ∈ N.graph.cycleNodes C, SameBlobIn N.graph (arcsOff N Y d) v' x := by
     intro x hx
     exact hu_blob.trans (sameBlobIn_of_isBridgelessSubgraph hC.isBridgelessSubgraph hCM huC hx)
   -- `{a, b, c}` determines `ℬ′` in `M ∩ N′`, and so the blob of `M`, by Lemma 2

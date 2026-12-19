@@ -173,7 +173,7 @@ theorem isNonCutCF_iff (p : QuartetTree X → ℝ) {a b c d : X} (h : ({a, b, c,
       r = quartetTree a c b d (card_acbd h) ∨ r = quartetTree a d b c (card_adbc h) := fun r => by
     rw [treesOn_eq h]
     simp only [mem_insert, mem_singleton]
-  simp only [IsNonCutCF, IsCutCF, IsNonCut]
+  simp only [IsNonCutCF, IsCutCF, IsNonCut, RootedNetwork.IsNonCut]
   constructor
   · intro hn r hr r' hr' hne
     simp only [not_or] at hn
