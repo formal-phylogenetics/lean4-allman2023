@@ -69,7 +69,7 @@ related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
     relationship: "adapts"
     note: >-
-      This repository imports this library, pinned at commit 3fcabfd, for its definitions and
+      This repository imports this library for its definitions and
       general results, so the Solution imports it too; the Challenge imports only Mathlib. Finite
       Kingman coalescent and hierarchy modules were adapted from commit 06f684e5 under Apache-2.0
       before that, in lean4-phylo-tree-of-blobs (lean4-phylo-tree-of-blobs/docs/ADAPTED_SOURCES.md,
